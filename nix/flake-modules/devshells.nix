@@ -1,5 +1,5 @@
 {
-  perSystem = { pkgs, ... }: {
+  perSystem = { pkgs, lib, ... }: {
     devshells.default = {
       packages = with pkgs; [
         janet
@@ -12,6 +12,12 @@
         clang
         libllvm
         gnumake
+      ];
+      env = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+        {
+          name = "SDKROOT";
+          value = pkgs.apple-sdk.sdkroot;
+        }
       ];
     };
   };

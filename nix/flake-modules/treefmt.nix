@@ -1,12 +1,16 @@
 {
-  perSystem.treefmt.programs = {
-    # keep-sorted start block=yes
-    flake-edit.enable = true;
-    keep-sorted.enable = true;
-    nixfmt = {
-      enable = true;
-      strict = true;
+  perSystem.treefmt = {
+    programs = {
+      # keep-sorted start block=yes
+      clang-format.enable = true;
+      flake-edit.enable = true;
+      keep-sorted.enable = true;
+      nixfmt = {
+        enable = true;
+        strict = true;
+      };
+      # keep-sorted end
     };
-    # keep-sorted end
+    settings.global.excludes = [ "vendor/**" ];
   };
 }
