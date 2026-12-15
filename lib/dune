@@ -1,2 +1,5 @@
 (library
- (name janet))
+ (name janet)
+ (foreign_stubs
+  (language c)
+  (names janet)))

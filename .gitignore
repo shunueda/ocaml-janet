@@ -4,6 +4,7 @@
 
 ### OCaml ###
 _build
+compile_commands.json
 
 ### Nix ###
 result

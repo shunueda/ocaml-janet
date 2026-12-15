@@ -1,1 +1,1 @@
-let init () = print_endline "Janet"
+external init : unit -> unit = "init"
