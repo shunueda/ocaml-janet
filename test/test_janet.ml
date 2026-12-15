@@ -2,5 +2,6 @@ open! Core
 
 let%expect_test "Basic eval" =
   Janet.init ();
-  Janet.dostring "(print `Hello, Janet!`)";
+  let env = Janet.env () in
+  Janet.dostring env "(print `Hello, Janet!`)" "main";
   [%expect {| Hello, Janet! |}]

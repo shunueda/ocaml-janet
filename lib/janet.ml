@@ -1,7 +1,9 @@
 open! Core
 
+type env
+
 external init : unit -> unit = "init"
 
-external env : unit -> unit = "env"
+external env : unit -> env = "env"
 
-external dostring : string -> unit = "dostring"
+external dostring : env -> string -> string -> unit = "dostring"
