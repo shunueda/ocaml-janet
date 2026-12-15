@@ -1,0 +1,5 @@
+(library
+ (name test_janet)
+ (libraries janet core)
+ (inline_tests)
+ (preprocess (pps ppx_jane)))
