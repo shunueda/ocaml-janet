@@ -1,5 +1,34 @@
 {
   "nodes": {
+    "codegen": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "systems": [
+          "systems"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794512954,
+        "narHash": "sha256-rXmXfEuk556xc1Yi/Mm/KTtb12Gnw3C5HRYWBgVpM5k=",
+        "owner": "anteriorcore",
+        "repo": "codegen",
+        "rev": "60f9018967da3e26185648322eaecd582a264192",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anteriorcore",
+        "repo": "codegen",
+        "type": "github"
+      }
+    },
     "devshell": {
       "inputs": {
         "nixpkgs": [
@@ -40,6 +69,23 @@
         "type": "github"
       }
     },
+    "janet": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795365890,
+        "narHash": "sha256-SyQ+czEr9iA01LJlg4j0/9JmWbibFau9O0naXMIXvKU=",
+        "owner": "janet-lang",
+        "repo": "janet",
+        "rev": "b80a5a9d941028f20b87d22905c2bc8276f6b634",
+        "type": "github"
+      },
+      "original": {
+        "owner": "janet-lang",
+        "ref": "v1.43.1",
+        "repo": "janet",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796208495,
@@ -58,8 +104,10 @@
     },
     "root": {
       "inputs": {
+        "codegen": "codegen",
         "devshell": "devshell",
         "flake-parts": "flake-parts",
+        "janet": "janet",
         "nixpkgs": "nixpkgs",
         "systems": "systems",
         "treefmt-nix": "treefmt-nix"

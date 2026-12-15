@@ -4,3 +4,6 @@
 
 ### OCaml ###
 _build
+
+### Nix ###
+result
