@@ -1,4 +1,4 @@
-#include "../vendor/janet.c"
+#include "../../vendor/janet.c"
 #include <caml/alloc.h>
 #include <caml/custom.h>
 #include <caml/fail.h>
@@ -22,17 +22,19 @@ static value alloc_janet_table(JanetTable *jt) {
   return v;
 }
 
-void init(value unit) { janet_init(); };
+int init(value unit) { return janet_init(); };
 
-CAMLprim value env(value unit) {
+void deinit(value unit) { return janet_deinit(); };
+
+CAMLprim value core_env(value unit) {
   CAMLparam1(unit);
   JanetTable *env = janet_core_env(NULL);
   CAMLreturn(alloc_janet_table(env));
 }
 
-void dostring(value env_value, value str_value, value source_value) {
+int dostring(value env_value, value str_value, value source_value) {
   const char *str = String_val(str_value);
   const char *source_path = String_val(source_value);
   JanetTable *env = JanetTable_val(env_value);
-  janet_dostring(env, str, source_path, NULL);
+  return janet_dostring(env, str, source_path, NULL);
 }

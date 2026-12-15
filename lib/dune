@@ -1,10 +1,6 @@
 (library
  (name janet)
  (inline_tests)
- (libraries core)
+ (libraries core janet_raw)
  (preprocess
-  (pps ppx_jane))
- (foreign_stubs
-  (language c)
-  (names janet)
-  (include_dirs ../vendor)))
+  (pps ppx_jane)))
