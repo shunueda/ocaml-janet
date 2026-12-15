@@ -1,5 +1,7 @@
 open! Core
 
-external init : unit -> string = "init"
+external init : unit -> unit = "init"
 
-let%test_unit "simple" = [%test_eq: string] "Janet" (init ())
+external env : unit -> unit = "env"
+
+external dostring : string -> unit = "dostring"
