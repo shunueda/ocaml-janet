@@ -1,6 +1,6 @@
 open! Core
 
-type t = Janet_raw.env 
+type t = Janet_raw.env
 
 let create vm = Janet_raw.core_env ()
 

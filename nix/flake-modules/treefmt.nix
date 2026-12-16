@@ -9,6 +9,7 @@
         enable = true;
         strict = true;
       };
+      ocamlformat.enable = true;
       # keep-sorted end
     };
     settings.global.excludes = [ "vendor/**" ];
