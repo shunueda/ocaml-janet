@@ -38,3 +38,18 @@ int dostring(value env_value, value str_value, value source_value) {
   JanetTable *env = JanetTable_val(env_value);
   return janet_dostring(env, str, source_path, NULL);
 }
+
+CAMLprim value table(value capacity_value) {
+  CAMLparam1(capacity_value);
+  const int capacity = Int_val(capacity_value);
+  JanetTable *env = janet_table(capacity);
+  CAMLreturn(alloc_janet_table(env));
+}
+
+// Shims
+
+void shim_table_set_proto(value env_value, value core_value) {
+  JanetTable *env = JanetTable_val(env_value);
+  JanetTable *core = JanetTable_val(core_value);
+  env->proto = core;
+};

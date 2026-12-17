@@ -1,7 +1,5 @@
-open! Core
+type t = Janet_raw.env
 
-type t
+val create : 'a -> Janet_raw.env
 
-val create : Vm.t -> t
-
-val dostring : str:string -> source:string -> t -> int
+val dostring : str:string -> source:string -> Janet_raw.env -> int
