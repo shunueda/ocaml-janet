@@ -32,11 +32,12 @@ CAMLprim value core_env(value unit) {
   CAMLreturn(alloc_janet_table(env));
 }
 
-int dostring(value env_value, value str_value, value source_value) {
+CAMLprim value dostring(value env_value, value str_value, value source_value) {
+  CAMLparam3(env_value, str_value, source_value);
   const char *str = String_val(str_value);
   const char *source_path = String_val(source_value);
   JanetTable *env = JanetTable_val(env_value);
-  return janet_dostring(env, str, source_path, NULL);
+  CAMLreturn(janet_dostring(env, str, source_path, NULL));
 }
 
 CAMLprim value table(value capacity_value) {

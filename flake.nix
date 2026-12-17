@@ -34,10 +34,10 @@
       systems = import inputs.systems;
       imports = [
         # keep-sorted start
-        ./nix/flake-modules/codegen.nix
-        ./nix/flake-modules/devshells.nix
-        ./nix/flake-modules/misc.nix
-        ./nix/flake-modules/treefmt.nix
+        ./nix/codegen.nix
+        ./nix/devshells.nix
+        ./nix/misc.nix
+        ./nix/treefmt.nix
         inputs.codegen.flakeModules.default
         inputs.devshell.flakeModule
         inputs.treefmt-nix.flakeModule
