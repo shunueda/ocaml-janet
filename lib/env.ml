@@ -8,4 +8,7 @@ let create vm =
   let _ = Janet_raw.shim_table_set_proto table env in
   table
 
-let dostring ~str ~source env = Janet_raw.dostring env str source
+let dostring ~str ~source env : Value.t =
+  let janet = Janet_raw.janet () in
+  let _ = Janet_raw.dostring env str source janet in
+  Value.of_janet janet

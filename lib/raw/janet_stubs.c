@@ -16,6 +16,18 @@ static struct custom_operations janet_table_ops = {"janet_table",
                                                    custom_compare_ext_default,
                                                    custom_fixed_length_default};
 
+static struct custom_operations janet_custom_ops = {
+    "janet",
+    custom_finalize_default,
+    custom_compare_default,
+    custom_hash_default,
+    custom_serialize_default,
+    custom_deserialize_default,
+    custom_compare_ext_default,
+    custom_fixed_length_default};
+
+#define Janet_val(v) (*((Janet *)Data_custom_val(v)))
+
 static value alloc_janet_table(JanetTable *jt) {
   value v = caml_alloc_custom(&janet_table_ops, sizeof(JanetTable *), 0, 1);
   JanetTable_val(v) = jt;
@@ -32,12 +44,16 @@ CAMLprim value core_env(value unit) {
   CAMLreturn(alloc_janet_table(env));
 }
 
-CAMLprim value dostring(value env_value, value str_value, value source_value) {
-  CAMLparam3(env_value, str_value, source_value);
+CAMLprim value dostring(value env_value, value str_value, value source_value,
+                        value out_value) {
+  CAMLparam4(env_value, str_value, source_value, out_value);
   const char *str = String_val(str_value);
   const char *source_path = String_val(source_value);
   JanetTable *env = JanetTable_val(env_value);
-  CAMLreturn(janet_dostring(env, str, source_path, NULL));
+  Janet out = Janet_val(out_value);
+  int res = janet_dostring(env, str, source_path, &out);
+  Janet_val(out_value) = out;
+  CAMLreturn(Val_int(res));
 }
 
 CAMLprim value table(value capacity_value) {
@@ -47,10 +63,46 @@ CAMLprim value table(value capacity_value) {
   CAMLreturn(alloc_janet_table(env));
 }
 
+CAMLprim value janet(value unit) {
+  CAMLparam1(unit);
+  Janet j = janet_wrap_nil(); // I think it's ok to leave uninitialized?
+  value v = caml_alloc_custom(&janet_custom_ops, sizeof(Janet), 0, 1);
+  Janet_val(v) = j;
+  CAMLreturn(v);
+};
+
+CAMLprim value type(value janet_value) {
+  CAMLparam1(janet_value);
+  Janet jnt = Janet_val(janet_value);
+  CAMLreturn(Val_int(janet_type(jnt)));
+}
+
+CAMLprim value unwrap_double(value janet_value) {
+  CAMLparam1(janet_value);
+  Janet jnt = Janet_val(janet_value);
+  double v = janet_unwrap_number(jnt);
+  CAMLreturn(caml_copy_double(v));
+}
+
+CAMLprim value unwrap_boolean(value janet_value) {
+  CAMLparam1(janet_value);
+  Janet jnt = Janet_val(janet_value);
+  CAMLreturn(Val_bool(janet_unwrap_boolean(jnt)));
+}
+
+CAMLprim value unwrap_string(value janet_value) {
+  CAMLparam1(janet_value);
+  Janet jnt = Janet_val(janet_value);
+  // Janet strings carry a length and may contain NUL bytes, so copy by length.
+  JanetString str = janet_unwrap_string(jnt);
+  int32_t len = janet_string_length(str);
+  CAMLreturn(caml_alloc_initialized_string(len, (const char *)str));
+}
+
 // Shims
 
 void shim_table_set_proto(value env_value, value core_value) {
   JanetTable *env = JanetTable_val(env_value);
   JanetTable *core = JanetTable_val(core_value);
   env->proto = core;
-};
+}

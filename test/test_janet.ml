@@ -18,3 +18,16 @@ let%expect_test "Envs are isolated" =
       ~str:"(print (if (get (curenv) 'x) `leaked` `isolated`))" ~source:"b"
   in
   Janet.Vm.deinit vm ; [%expect {| isolated |}]
+
+let%expect_test "Getting result back" =
+  let vm = Janet.Vm.init () in
+  let env = Janet.Env.create vm in
+  let value = Janet.Env.dostring env ~str:"(+ 1 3)" ~source:"a" in
+  begin match value with
+  | Number n ->
+      n |> Float.to_string |> print_endline
+  | _ ->
+      print_endline "TODO"
+  end ;
+  Janet.Vm.deinit vm ;
+  [%expect {| 4. |}]

@@ -2,14 +2,29 @@ open! Core
 
 type env
 
+type janet
+
+(* TODO: simple for now *)
+type janet_type = Number | Nil | Boolean | String | Other
+
 external init : unit -> int = "init"
 
 external deinit : unit -> unit = "deinit"
 
 external core_env : unit -> env = "core_env"
 
-external dostring : env -> string -> string -> int = "dostring"
+external dostring : env -> string -> string -> janet -> int = "dostring"
 
 external table : int -> env = "table"
 
 external shim_table_set_proto : env -> env -> unit = "shim_table_set_proto"
+
+external janet : unit -> janet = "janet"
+
+external type_ : janet -> int = "type"
+
+external unwrap_double : janet -> float = "unwrap_double"
+
+external unwrap_boolean : janet -> bool = "unwrap_boolean"
+
+external unwrap_string : janet -> string = "unwrap_string"
