@@ -23,7 +23,7 @@ let%expect_test "Getting result back" =
   let vm = Janet.Vm.init () in
   let env = Janet.Env.create vm in
   let value = Janet.Env.dostring env ~str:"(+ 1 3)" ~source:"a" in
-  begin match value with
+  begin match Janet.Value.view value with
   | Number n ->
       n |> Float.to_string |> print_endline
   | _ ->

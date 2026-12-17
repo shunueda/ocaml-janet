@@ -11,4 +11,4 @@ let create vm =
 let dostring ~str ~source env : Value.t =
   let janet = Janet_raw.janet () in
   let _ = Janet_raw.dostring env str source janet in
-  Value.of_janet janet
+  Value.Private.of_janet janet

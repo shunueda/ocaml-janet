@@ -1,14 +1,13 @@
-type t =
+type t = Janet_raw.janet
+
+type view =
   | Nil
   | Boolean of bool
   | Number of float
   | String of string
-  (* TODO: Keeping it simple for now *)
-  | Other
+  | Other of t
 
-(* let view (v : t) : view = match v with *)
-
-let of_janet (j : Janet_raw.janet) : t =
+let view (j : t) : view =
   match Janet_raw.type_ j with
   | 0 ->
       Number (Janet_raw.unwrap_double j)
@@ -19,4 +18,8 @@ let of_janet (j : Janet_raw.janet) : t =
   | 4 ->
       String (Janet_raw.unwrap_string j)
   | _ ->
-      Other
+      Other j
+
+module Private = struct
+  let of_janet (j : Janet_raw.janet) : t = j
+end
