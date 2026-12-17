@@ -5,6 +5,8 @@ type view =
   | Boolean of bool
   | Number of float
   | String of string
+  | Symbol of string
+  | Keyword of string
   | Other of t
 
 val view : t -> view

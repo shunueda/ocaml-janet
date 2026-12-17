@@ -90,13 +90,28 @@ CAMLprim value unwrap_boolean(value janet_value) {
   CAMLreturn(Val_bool(janet_unwrap_boolean(jnt)));
 }
 
+// For immutable byte arrays possibly containing NUL bytes
+static value copy_janet_bytes(const uint8_t *bytes) {
+  int32_t len = janet_string_length(bytes);
+  return caml_alloc_initialized_string(len, (const char *)bytes);
+}
+
 CAMLprim value unwrap_string(value janet_value) {
   CAMLparam1(janet_value);
   Janet jnt = Janet_val(janet_value);
-  // Janet strings carry a length and may contain NUL bytes, so copy by length.
-  JanetString str = janet_unwrap_string(jnt);
-  int32_t len = janet_string_length(str);
-  CAMLreturn(caml_alloc_initialized_string(len, (const char *)str));
+  CAMLreturn(copy_janet_bytes(janet_unwrap_string(jnt)));
+}
+
+CAMLprim value unwrap_symbol(value janet_value) {
+  CAMLparam1(janet_value);
+  Janet jnt = Janet_val(janet_value);
+  CAMLreturn(copy_janet_bytes(janet_unwrap_symbol(jnt)));
+}
+
+CAMLprim value unwrap_keyword(value janet_value) {
+  CAMLparam1(janet_value);
+  Janet jnt = Janet_val(janet_value);
+  CAMLreturn(copy_janet_bytes(janet_unwrap_keyword(jnt)));
 }
 
 // Shims

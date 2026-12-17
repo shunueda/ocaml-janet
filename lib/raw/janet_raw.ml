@@ -29,6 +29,10 @@ external unwrap_boolean : janet -> bool = "unwrap_boolean"
 
 external unwrap_string : janet -> string = "unwrap_string"
 
+external unwrap_symbol : janet -> string = "unwrap_symbol"
+
+external unwrap_keyword : janet -> string = "unwrap_keyword"
+
 (* Constants *)
 let do_error_runtime = 0x01
 
