@@ -22,12 +22,27 @@ let%expect_test "Envs are isolated" =
 let%expect_test "Getting result back" =
   let vm = Janet.Vm.init () in
   let env = Janet.Env.create vm in
-  let value = Janet.Env.dostring env ~str:"(+ 1 3)" ~source:"a" in
+  let value = Janet.Env.dostring_exn env ~str:"(+ 1 3)" ~source:"a" in
   begin match Janet.Value.view value with
   | Number n ->
       n |> Float.to_string |> print_endline
   | _ ->
-      print_endline "TODO"
+      failwith "unexpected"
   end ;
   Janet.Vm.deinit vm ;
   [%expect {| 4. |}]
+
+let%expect_test "Error" =
+  Printexc.record_backtrace false ;
+  let vm = Janet.Vm.init () in
+  let env = Janet.Env.create vm in
+  let value = Janet.Env.dostring env ~str:"(+ 1 " ~source:"a" in
+  print_s [%sexp (value : (_, Janet.Eval_error.t) Result.t)] ;
+  Janet.Vm.deinit vm ;
+  [%expect
+    {|
+    a:1:5: parse error: unexpected end of source, ( opened at line 1, column 1
+    (Error
+     (Parse
+      "a:1:5: parse error: unexpected end of source, ( opened at line 1, column 1"))
+    |}]

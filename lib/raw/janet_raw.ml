@@ -28,3 +28,10 @@ external unwrap_double : janet -> float = "unwrap_double"
 external unwrap_boolean : janet -> bool = "unwrap_boolean"
 
 external unwrap_string : janet -> string = "unwrap_string"
+
+(* Constants *)
+let do_error_runtime = 0x01
+
+let do_error_compile = 0x02
+
+let do_error_parse = 0x04
