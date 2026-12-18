@@ -46,3 +46,22 @@ let%expect_test "Error" =
      (Parse
       "a:1:5: parse error: unexpected end of source, ( opened at line 1, column 1"))
     |}]
+
+let%expect_test "table" =
+  let vm = Janet.Vm.init () in
+  let env = Janet.Env.create vm in
+  let value = Janet.Env.dostring_exn env ~str:"@{`a` `b`}" ~source:"a" in
+  begin match Janet.Value.view value with
+  | Table j ->
+      let v = Janet_raw.table_get j (Janet_raw.wrap_string "a") in
+      begin match Janet.Value.Private.of_janet v |> Janet.Value.view with
+      | String s ->
+          print_endline s
+      | _ ->
+          failwith "unexpected"
+      end
+  | _ ->
+      failwith "unexpected"
+  end ;
+  Janet.Vm.deinit vm ;
+  [%expect {| b |}]

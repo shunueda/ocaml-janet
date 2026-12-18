@@ -4,6 +4,7 @@
 #include <caml/fail.h>
 #include <caml/memory.h>
 #include <caml/mlvalues.h>
+#include <stdint.h>
 
 #define JanetTable_val(v) (*((JanetTable **)Data_custom_val(v)))
 
@@ -16,6 +17,8 @@ static struct custom_operations janet_table_ops = {"janet_table",
                                                    custom_compare_ext_default,
                                                    custom_fixed_length_default};
 
+#define Janet_val(v) (*((Janet *)Data_custom_val(v)))
+
 static struct custom_operations janet_custom_ops = {
     "janet",
     custom_finalize_default,
@@ -25,8 +28,6 @@ static struct custom_operations janet_custom_ops = {
     custom_deserialize_default,
     custom_compare_ext_default,
     custom_fixed_length_default};
-
-#define Janet_val(v) (*((Janet *)Data_custom_val(v)))
 
 static value alloc_janet_table(JanetTable *jt) {
   value v = caml_alloc_custom(&janet_table_ops, sizeof(JanetTable *), 0, 1);
@@ -96,6 +97,17 @@ static value copy_janet_bytes(const uint8_t *bytes) {
   return caml_alloc_initialized_string(len, (const char *)bytes);
 }
 
+CAMLprim value wrap_string(value string_value) {
+  CAMLparam1(string_value);
+  const char *str = String_val(string_value);
+  int32_t len = caml_string_length(string_value);
+  JanetString jntstr = janet_string((const uint8_t *)str, len);
+  Janet jnt = janet_wrap_string(jntstr);
+  value v = caml_alloc_custom(&janet_custom_ops, sizeof(Janet), 0, 1);
+  Janet_val(v) = jnt;
+  CAMLreturn(v);
+}
+
 CAMLprim value unwrap_string(value janet_value) {
   CAMLparam1(janet_value);
   Janet jnt = Janet_val(janet_value);
@@ -112,6 +124,23 @@ CAMLprim value unwrap_keyword(value janet_value) {
   CAMLparam1(janet_value);
   Janet jnt = Janet_val(janet_value);
   CAMLreturn(copy_janet_bytes(janet_unwrap_keyword(jnt)));
+}
+
+CAMLprim value unwrap_table(value janet_value) {
+  CAMLparam1(janet_value);
+  Janet jnt = Janet_val(janet_value);
+  JanetTable *jt = janet_unwrap_table(jnt);
+  CAMLreturn(alloc_janet_table(jt));
+}
+
+CAMLprim value table_get(value table_value, value key_value) {
+  CAMLparam2(table_value, key_value);
+  JanetTable *table = JanetTable_val(table_value);
+  Janet key = Janet_val(key_value);
+  Janet val = janet_table_get(table, key);
+  value v = caml_alloc_custom(&janet_custom_ops, sizeof(Janet), 0, 1);
+  Janet_val(v) = val;
+  CAMLreturn(v);
 }
 
 // Shims

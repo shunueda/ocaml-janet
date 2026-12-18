@@ -7,6 +7,7 @@ type view =
   | String of string
   | Symbol of string
   | Keyword of string
+  | Table of Janet_raw.table
   | Other of t
 
 let view (j : t) : view =
@@ -24,8 +25,14 @@ let view (j : t) : view =
       Symbol (unwrap_symbol j)
   | 6 ->
       Keyword (unwrap_keyword j)
+  | 9 ->
+      Table (unwrap_table j)
   | _ ->
       Other j
+
+let wrap (v : view) : t =
+  let open Janet_raw in
+  match v with String s -> wrap_string s | _ -> failwith "TODO"
 
 module Private = struct
   let of_janet (j : Janet_raw.janet) : t = j
