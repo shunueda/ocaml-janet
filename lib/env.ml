@@ -1,10 +1,11 @@
 open! Core
 
-type t = Janet_raw.table
+type t = Value.table
 
 let dostring ~str ~source env =
   let janet = Janet_raw.janet () in
-  let flag = Janet_raw.dostring env str source janet in
+  let e = Value.Private.of_table env |> Value.Private.to_janet in
+  let flag = Janet_raw.dostring e str source janet in
   match flag with
   | 0 ->
       Ok (Value.Private.of_janet janet)
@@ -24,7 +25,13 @@ let dostring_exn ~str ~source env =
       e |> Eval_error.to_error |> Error.raise
 
 let create vm =
-  let env = Janet_raw.core_env () in
+  let env =
+    match Janet_raw.core_env () |> Value.Private.of_janet |> Value.view with
+    | Table t ->
+        t
+    | _ ->
+        failwith "something seriously wrong"
+  in
   match dostring_exn ~str:"(make-env)" ~source:"main" env |> Value.view with
   | Table t ->
       t

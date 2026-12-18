@@ -1,5 +1,7 @@
 type t = Janet_raw.janet
 
+type table = t
+
 type view =
   | Nil
   | Boolean of bool
@@ -7,10 +9,10 @@ type view =
   | String of string
   | Symbol of string
   | Keyword of string
-  | Table of Janet_raw.table
+  | Table of table
   | Other of t
 
-let view (j : t) : view =
+let view j =
   let open Janet_raw in
   match type_ j with
   | 0 ->
@@ -26,14 +28,20 @@ let view (j : t) : view =
   | 6 ->
       Keyword (unwrap_keyword j)
   | 9 ->
-      Table (unwrap_table j)
+      Table j
   | _ ->
       Other j
 
-let wrap (v : view) : t =
+let wrap v =
   let open Janet_raw in
   match v with String s -> wrap_string s | _ -> failwith "TODO"
 
+let table_get t k = Janet_raw.table_get t k
+
 module Private = struct
-  let of_janet (j : Janet_raw.janet) : t = j
+  let of_janet j = j
+
+  let to_janet v = v
+
+  let of_table v = v
 end

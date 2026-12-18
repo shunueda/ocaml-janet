@@ -53,8 +53,9 @@ let%expect_test "table" =
   let value = Janet.Env.dostring_exn env ~str:"@{`a` `b`}" ~source:"a" in
   begin match Janet.Value.view value with
   | Table j ->
-      let v = Janet_raw.table_get j (Janet_raw.wrap_string "a") in
-      begin match Janet.Value.Private.of_janet v |> Janet.Value.view with
+      let key = Janet.Value.String "a" |> Janet.Value.wrap in
+      let v = Janet.Value.table_get j key in
+      begin match Janet.Value.view v with
       | String s ->
           print_endline s
       | _ ->
