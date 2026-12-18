@@ -1,12 +1,6 @@
 open! Core
 
-type t = Janet_raw.env
-
-let create vm =
-  let env = Janet_raw.core_env () in
-  let table = Janet_raw.table 0 in
-  let _ = Janet_raw.shim_table_set_proto table env in
-  table
+type t = Janet_raw.table
 
 let dostring ~str ~source env =
   let janet = Janet_raw.janet () in
@@ -28,3 +22,11 @@ let dostring_exn ~str ~source env =
       v
   | Error e ->
       e |> Eval_error.to_error |> Error.raise
+
+let create vm =
+  let env = Janet_raw.core_env () in
+  match dostring_exn ~str:"(make-env)" ~source:"main" env |> Value.view with
+  | Table t ->
+      t
+  | _ ->
+      failwith "unexpected"

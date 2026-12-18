@@ -1,7 +1,5 @@
 open! Core
 
-type env
-
 type janet
 
 type table
@@ -13,13 +11,11 @@ external init : unit -> int = "init"
 
 external deinit : unit -> unit = "deinit"
 
-external core_env : unit -> env = "core_env"
+external core_env : unit -> table = "core_env"
 
-external dostring : env -> string -> string -> janet -> int = "dostring"
+external dostring : table -> string -> string -> janet -> int = "dostring"
 
-external table : int -> env = "table"
-
-external shim_table_set_proto : env -> env -> unit = "shim_table_set_proto"
+external table : int -> table = "table"
 
 external janet : unit -> janet = "janet"
 

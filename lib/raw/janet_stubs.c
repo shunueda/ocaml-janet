@@ -142,11 +142,3 @@ CAMLprim value table_get(value table_value, value key_value) {
   Janet_val(v) = val;
   CAMLreturn(v);
 }
-
-// Shims
-
-void shim_table_set_proto(value env_value, value core_value) {
-  JanetTable *env = JanetTable_val(env_value);
-  JanetTable *core = JanetTable_val(core_value);
-  env->proto = core;
-}
