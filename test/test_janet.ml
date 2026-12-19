@@ -54,7 +54,7 @@ let%expect_test "table" =
   begin match Janet.Value.view value with
   | Table j ->
       let key = Janet.Value.String "a" |> Janet.Value.wrap in
-      let v = Janet.Value.table_get j key in
+      let v = Janet.Table.get j key in
       begin match Janet.Value.view v with
       | String s ->
           print_endline s
@@ -66,3 +66,24 @@ let%expect_test "table" =
   end ;
   Janet.Vm.deinit vm ;
   [%expect {| b |}]
+
+let%expect_test "call function from ocaml" =
+  let vm = Janet.Vm.init () in
+  let env = Janet.Env.create vm in
+  let value =
+    Janet.Env.dostring_exn env ~str:"(defn add [a b] (print (+ a b)))"
+      ~source:"a"
+  in
+  begin match Janet.Value.view value with
+  | Function f ->
+      let _ =
+        Janet.Function.pcall f
+          [ Janet.Value.Number 1. |> Janet.Value.wrap
+          ; Janet.Value.Number 2. |> Janet.Value.wrap ]
+      in
+      ()
+  | _ ->
+      failwith "unexpected"
+  end ;
+  Janet.Vm.deinit vm ;
+  [%expect {| 3 |}]

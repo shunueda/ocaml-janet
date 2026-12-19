@@ -55,6 +55,9 @@ external unwrap_keyword : janet -> string = "ocaml_janet_unwrap_keyword"
 
 external table_get : janet -> janet -> janet = "ocaml_janet_table_get"
 
+external pcall : janet -> int -> janet array -> janet -> janet -> int
+  = "ocaml_janet_pcall"
+
 (* Constants *)
 let do_error_runtime = 0x01
 

@@ -101,12 +101,12 @@ let wrap (v : view) =
   | Pointer h ->
       h
 
-let table_get t k = Janet_raw.table_get t k
-
 module Private = struct
   let of_janet j = j
 
   let to_janet v = v
 
   let of_table v = v
+
+  let of_function v = v
 end

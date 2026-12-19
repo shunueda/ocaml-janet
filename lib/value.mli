@@ -42,12 +42,12 @@ val view : t -> view
 
 val wrap : view -> t
 
-val table_get : table -> t -> t
-
 module Private : sig
   val of_janet : Janet_raw.janet -> t
 
   val to_janet : t -> Janet_raw.janet
 
   val of_table : table -> t
+
+  val of_function : function_ -> t
 end

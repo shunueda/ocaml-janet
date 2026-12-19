@@ -123,3 +123,28 @@ CAMLprim value ocaml_janet_table_get(value table_value, value key_value) {
   JanetTable *table = janet_unwrap_table(Janet_val(table_value));
   CAMLreturn(alloc_janet(janet_table_get(table, Janet_val(key_value))));
 }
+
+CAMLprim value ocaml_janet_pcall(value fun_value, value argn_value,
+                                 value argv_value, value out_value,
+                                 value fiber_arg) {
+  CAMLparam5(fun_value, argn_value, argv_value, out_value, fiber_arg);
+  JanetFunction *fun = janet_unwrap_function(Janet_val(fun_value));
+  int argn = Int_val(argn_value);
+
+  Janet *argv = janet_malloc(sizeof(Janet) * argn);
+  for (int i = 0; i < argn; i++) {
+    value field = Field(argv_value, i);
+    argv[i] = Janet_val(field);
+  }
+
+  Janet out = Janet_val(out_value);
+
+  // TODO support fiber arg
+  // JanetFiber *fiber = janet_unwrap_fiber(Janet_val(fiber_arg));
+
+  JanetFiber *fiber = NULL;
+
+  int res = janet_pcall(fun, argn, argv, &out, &fiber);
+  Janet_val(out_value) = out;
+  CAMLreturn(Val_int(res));
+}
