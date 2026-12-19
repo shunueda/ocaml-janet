@@ -3,7 +3,7 @@ open! Core
 type t = Value.table
 
 let dostring ~str ~source env =
-  let janet = Janet_raw.janet () in
+  let janet = Janet_raw.wrap_nil () in
   let e = Value.Private.of_table env |> Value.Private.to_janet in
   let flag = Janet_raw.dostring e str source janet in
   match flag with

@@ -18,57 +18,62 @@ static struct custom_operations janet_custom_ops = {
     custom_compare_ext_default,
     custom_fixed_length_default};
 
-int init(value unit) { return janet_init(); };
-
-void deinit(value unit) { return janet_deinit(); };
-
-CAMLprim value core_env(value unit) {
-  CAMLparam1(unit);
-  JanetTable *env = janet_core_env(NULL);
-  Janet out = janet_wrap_table(env);
+static value alloc_janet(Janet j) {
   value v = caml_alloc_custom(&janet_custom_ops, sizeof(Janet), 0, 1);
-  Janet_val(v) = out;
-  CAMLreturn(v);
+  Janet_val(v) = j;
+  return v;
 }
 
-CAMLprim value dostring(value env_value, value str_value, value source_value,
-                        value out_value) {
+int ocaml_janet_init(value unit) { return janet_init(); };
+
+void ocaml_janet_deinit(value unit) { return janet_deinit(); };
+
+CAMLprim value ocaml_janet_core_env(value unit) {
+  CAMLparam1(unit);
+  CAMLreturn(alloc_janet(janet_wrap_table(janet_core_env(NULL))));
+}
+
+CAMLprim value ocaml_janet_dostring(value env_value, value str_value,
+                                    value source_value, value out_value) {
   CAMLparam4(env_value, str_value, source_value, out_value);
   const char *str = String_val(str_value);
   const char *source_path = String_val(source_value);
-  Janet jnt = Janet_val(env_value);
+  JanetTable *env = janet_unwrap_table(Janet_val(env_value));
   Janet out = Janet_val(out_value);
-  JanetTable *env = janet_unwrap_table(jnt);
   int res = janet_dostring(env, str, source_path, &out);
   Janet_val(out_value) = out;
   CAMLreturn(Val_int(res));
 }
 
-CAMLprim value janet(value unit) {
+CAMLprim value ocaml_janet_type(value janet_value) {
+  CAMLparam1(janet_value);
+  CAMLreturn(Val_int(janet_type(Janet_val(janet_value))));
+}
+
+CAMLprim value ocaml_janet_wrap_nil(value unit) {
   CAMLparam1(unit);
-  Janet j = janet_wrap_nil(); // I think it's ok to leave uninitialized?
-  value v = caml_alloc_custom(&janet_custom_ops, sizeof(Janet), 0, 1);
-  Janet_val(v) = j;
-  CAMLreturn(v);
-};
-
-CAMLprim value type(value janet_value) {
-  CAMLparam1(janet_value);
-  Janet jnt = Janet_val(janet_value);
-  CAMLreturn(Val_int(janet_type(jnt)));
+  CAMLreturn(alloc_janet(janet_wrap_nil()));
 }
 
-CAMLprim value unwrap_double(value janet_value) {
-  CAMLparam1(janet_value);
-  Janet jnt = Janet_val(janet_value);
-  double v = janet_unwrap_number(jnt);
-  CAMLreturn(caml_copy_double(v));
+CAMLprim value ocaml_janet_wrap_boolean(value bool_value) {
+  CAMLparam1(bool_value);
+  CAMLreturn(alloc_janet(janet_wrap_boolean(Bool_val(bool_value))));
 }
 
-CAMLprim value unwrap_boolean(value janet_value) {
+CAMLprim value ocaml_janet_unwrap_boolean(value janet_value) {
   CAMLparam1(janet_value);
-  Janet jnt = Janet_val(janet_value);
-  CAMLreturn(Val_bool(janet_unwrap_boolean(jnt)));
+  CAMLreturn(Val_bool(janet_unwrap_boolean(Janet_val(janet_value))));
+}
+
+CAMLprim value ocaml_janet_wrap_number_safe(value number_value) {
+  CAMLparam1(number_value);
+  CAMLreturn(alloc_janet(janet_wrap_number_safe(Double_val(number_value))));
+}
+
+CAMLprim value ocaml_janet_unwrap_number(value janet_value) {
+  CAMLparam1(janet_value);
+  double d = janet_unwrap_number(Janet_val(janet_value));
+  CAMLreturn(caml_copy_double(d));
 }
 
 // For immutable byte arrays possibly containing NUL bytes
@@ -77,42 +82,44 @@ static value copy_janet_bytes(const uint8_t *bytes) {
   return caml_alloc_initialized_string(len, (const char *)bytes);
 }
 
-CAMLprim value wrap_string(value string_value) {
+#define OCAML_BYTES(v) ((const uint8_t *)String_val(v))
+#define OCAML_LENGTH(v) ((int32_t)caml_string_length(v))
+
+CAMLprim value ocaml_janet_stringv(value string_value) {
   CAMLparam1(string_value);
-  const char *str = String_val(string_value);
-  int32_t len = caml_string_length(string_value);
-  JanetString jntstr = janet_string((const uint8_t *)str, len);
-  Janet jnt = janet_wrap_string(jntstr);
-  value v = caml_alloc_custom(&janet_custom_ops, sizeof(Janet), 0, 1);
-  Janet_val(v) = jnt;
-  CAMLreturn(v);
+  CAMLreturn(alloc_janet(
+      janet_stringv(OCAML_BYTES(string_value), OCAML_LENGTH(string_value))));
 }
 
-CAMLprim value unwrap_string(value janet_value) {
+CAMLprim value ocaml_janet_unwrap_string(value janet_value) {
   CAMLparam1(janet_value);
-  Janet jnt = Janet_val(janet_value);
-  CAMLreturn(copy_janet_bytes(janet_unwrap_string(jnt)));
+  CAMLreturn(copy_janet_bytes(janet_unwrap_string(Janet_val(janet_value))));
 }
 
-CAMLprim value unwrap_symbol(value janet_value) {
+CAMLprim value ocaml_janet_symbolv(value string_value) {
+  CAMLparam1(string_value);
+  CAMLreturn(alloc_janet(
+      janet_symbolv(OCAML_BYTES(string_value), OCAML_LENGTH(string_value))));
+}
+
+CAMLprim value ocaml_janet_unwrap_symbol(value janet_value) {
   CAMLparam1(janet_value);
-  Janet jnt = Janet_val(janet_value);
-  CAMLreturn(copy_janet_bytes(janet_unwrap_symbol(jnt)));
+  CAMLreturn(copy_janet_bytes(janet_unwrap_symbol(Janet_val(janet_value))));
 }
 
-CAMLprim value unwrap_keyword(value janet_value) {
+CAMLprim value ocaml_janet_keywordv(value string_value) {
+  CAMLparam1(string_value);
+  CAMLreturn(alloc_janet(
+      janet_keywordv(OCAML_BYTES(string_value), OCAML_LENGTH(string_value))));
+}
+
+CAMLprim value ocaml_janet_unwrap_keyword(value janet_value) {
   CAMLparam1(janet_value);
-  Janet jnt = Janet_val(janet_value);
-  CAMLreturn(copy_janet_bytes(janet_unwrap_keyword(jnt)));
+  CAMLreturn(copy_janet_bytes(janet_unwrap_keyword(Janet_val(janet_value))));
 }
 
-CAMLprim value table_get(value table_value, value key_value) {
+CAMLprim value ocaml_janet_table_get(value table_value, value key_value) {
   CAMLparam2(table_value, key_value);
-  Janet jnt = Janet_val(table_value);
-  Janet key = Janet_val(key_value);
-  JanetTable *table = janet_unwrap_table(jnt);
-  Janet val = janet_table_get(table, key);
-  value v = caml_alloc_custom(&janet_custom_ops, sizeof(Janet), 0, 1);
-  Janet_val(v) = val;
-  CAMLreturn(v);
+  JanetTable *table = janet_unwrap_table(Janet_val(table_value));
+  CAMLreturn(alloc_janet(janet_table_get(table, Janet_val(key_value))));
 }

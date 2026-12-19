@@ -1,16 +1,42 @@
 type t
 
+type fiber
+
+type array
+
+type tuple
+
 type table
 
+type struct_
+
+type buffer
+
+type function_
+
+type cfunction
+
+type abstract
+
+type pointer
+
 type view =
+  | Number of float
   | Nil
   | Boolean of bool
-  | Number of float
+  | Fiber of fiber
   | String of string
   | Symbol of string
   | Keyword of string
+  | Array of array
+  | Tuple of tuple
   | Table of table
-  | Other of t
+  | Struct of struct_
+  | Buffer of buffer
+  | Function of function_
+  | Cfunction of cfunction
+  | Abstract of abstract
+  | Pointer of pointer
 
 val view : t -> view
 
