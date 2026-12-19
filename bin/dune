@@ -1,4 +1,3 @@
 (executable
- (public_name janet)
  (name main)
  (libraries janet))

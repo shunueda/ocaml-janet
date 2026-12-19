@@ -1,5 +1,6 @@
 (library
  (name janet_raw)
+ (public_name janet.raw)
  (inline_tests)
  (libraries core)
  (preprocess
@@ -7,6 +8,5 @@
  (foreign_stubs
   (language c)
   (names janet_stubs)
-  (flags (:standard -std=c23))
   (include_dirs ../../vendor))
  (foreign_archives ../../vendor/janet))

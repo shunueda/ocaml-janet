@@ -1,5 +1,6 @@
 (library
  (name janet)
+ (public_name janet)
  (inline_tests)
  (libraries core janet_raw)
  (preprocess

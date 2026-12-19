@@ -2,6 +2,18 @@
 
 (name janet)
 
+(license GPL-3.0-or-later)
+
 (package
  (name janet)
- (depends ocaml core))
+ (depends
+  (ocaml
+   (>= 5.1))
+  (dune
+   (>= 3.24))
+  (core
+   (>= v0.17))
+  (ppx_jane
+   (>= v0.17))
+  (ppx_expect :with-test)
+  (ppx_inline_test :with-test)))
