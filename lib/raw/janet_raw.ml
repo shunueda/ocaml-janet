@@ -64,3 +64,35 @@ let do_error_runtime = 0x01
 let do_error_compile = 0x02
 
 let do_error_parse = 0x04
+
+let signal_ok = 0
+
+let signal_error = 1
+
+let signal_debug = 2
+
+let signal_yield = 3
+
+let signal_user0 = 4
+
+let signal_user1 = 5
+
+let signal_user2 = 6
+
+let signal_user3 = 7
+
+let signal_user4 = 8
+
+let signal_user5 = 9
+
+let signal_user6 = 10
+
+let signal_user7 = 11
+
+let signal_user8 = 12
+
+let signal_user9 = 13
+
+let signal_interrupt = signal_user8
+
+let signal_event = signal_user9

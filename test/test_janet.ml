@@ -71,19 +71,23 @@ let%expect_test "call function from ocaml" =
   let vm = Janet.Vm.init () in
   let env = Janet.Env.create vm in
   let value =
-    Janet.Env.dostring_exn env ~str:"(defn add [a b] (print (+ a b)))"
-      ~source:"a"
+    Janet.Env.dostring_exn env ~str:"(defn add [a b] (+ a b))" ~source:"a"
   in
   begin match Janet.Value.view value with
   | Function f ->
-      let _ =
-        Janet.Function.pcall f
+      let v =
+        Janet.Function.pcall_exn f
           [ Janet.Value.Number 1. |> Janet.Value.wrap
           ; Janet.Value.Number 2. |> Janet.Value.wrap ]
       in
-      ()
+      begin match Janet.Value.view v with
+      | Number n ->
+          n |> Float.to_string |> print_endline
+      | _ ->
+          failwith "unexpected"
+      end
   | _ ->
       failwith "unexpected"
   end ;
   Janet.Vm.deinit vm ;
-  [%expect {| 3 |}]
+  [%expect {| 3. |}]
