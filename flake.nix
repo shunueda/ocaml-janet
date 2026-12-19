@@ -1,6 +1,6 @@
 {
-  inputs.self.submodules = true;
   inputs = {
+    self.submodules = true;
     # keep-sorted start block=yes
     devshell = {
       url = "github:numtide/devshell";

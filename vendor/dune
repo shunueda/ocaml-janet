@@ -1,12 +1,16 @@
 (data_only_dirs janet)
 
 (rule
- (targets janet.c)
+ (target janet.c)
  (deps
-  (source_tree janet))
+  (source_tree janet)
+  (sandbox always))
  (action
-  (system
-   "tmp=$(mktemp -d) && cp -RL janet/. \"$tmp\" && make -s -C \"$tmp\" build/c/janet.c >&2 && cp \"$tmp/build/c/janet.c\" janet.c && rm -rf \"$tmp\"")))
+  (chdir
+   janet
+   (progn
+    (run make build/c/janet.c)
+    (run cp build/c/janet.c %{target})))))
 
 (rule
  (action
