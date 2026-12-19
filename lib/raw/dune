@@ -7,5 +7,6 @@
  (foreign_stubs
   (language c)
   (names janet_stubs)
+  (flags (:standard -std=c23))
   (include_dirs ../../vendor))
  (foreign_archives ../../vendor/janet))

@@ -24,23 +24,23 @@ static value alloc_janet(Janet j) {
   return v;
 }
 
-int ocaml_janet_init(value unit) { return janet_init(); };
+int ocaml_janet_init(value) { return janet_init(); }
 
-void ocaml_janet_deinit(value unit) { return janet_deinit(); };
+void ocaml_janet_deinit(value) { janet_deinit(); }
 
 CAMLprim value ocaml_janet_core_env(value unit) {
   CAMLparam1(unit);
-  CAMLreturn(alloc_janet(janet_wrap_table(janet_core_env(NULL))));
+  CAMLreturn(alloc_janet(janet_wrap_table(janet_core_env(nullptr))));
 }
 
 CAMLprim value ocaml_janet_dostring(value env_value, value str_value,
                                     value source_value, value out_value) {
   CAMLparam4(env_value, str_value, source_value, out_value);
-  const char *str = String_val(str_value);
-  const char *source_path = String_val(source_value);
-  JanetTable *env = janet_unwrap_table(Janet_val(env_value));
-  Janet out = Janet_val(out_value);
-  int res = janet_dostring(env, str, source_path, &out);
+  auto str = String_val(str_value);
+  auto source_path = String_val(source_value);
+  auto env = janet_unwrap_table(Janet_val(env_value));
+  auto out = Janet_val(out_value);
+  auto res = janet_dostring(env, str, source_path, &out);
   Janet_val(out_value) = out;
   CAMLreturn(Val_int(res));
 }
@@ -72,13 +72,13 @@ CAMLprim value ocaml_janet_wrap_number_safe(value number_value) {
 
 CAMLprim value ocaml_janet_unwrap_number(value janet_value) {
   CAMLparam1(janet_value);
-  double d = janet_unwrap_number(Janet_val(janet_value));
+  auto d = janet_unwrap_number(Janet_val(janet_value));
   CAMLreturn(caml_copy_double(d));
 }
 
 // For immutable byte arrays possibly containing NUL bytes
 static value copy_janet_bytes(const uint8_t *bytes) {
-  int32_t len = janet_string_length(bytes);
+  auto len = janet_string_length(bytes);
   return caml_alloc_initialized_string(len, (const char *)bytes);
 }
 
@@ -120,7 +120,7 @@ CAMLprim value ocaml_janet_unwrap_keyword(value janet_value) {
 
 CAMLprim value ocaml_janet_table_get(value table_value, value key_value) {
   CAMLparam2(table_value, key_value);
-  JanetTable *table = janet_unwrap_table(Janet_val(table_value));
+  auto table = janet_unwrap_table(Janet_val(table_value));
   CAMLreturn(alloc_janet(janet_table_get(table, Janet_val(key_value))));
 }
 
@@ -128,23 +128,23 @@ CAMLprim value ocaml_janet_pcall(value fun_value, value argn_value,
                                  value argv_value, value out_value,
                                  value fiber_arg) {
   CAMLparam5(fun_value, argn_value, argv_value, out_value, fiber_arg);
-  JanetFunction *fun = janet_unwrap_function(Janet_val(fun_value));
-  int argn = Int_val(argn_value);
+  auto fun = janet_unwrap_function(Janet_val(fun_value));
+  int32_t argn = Int_val(argn_value);
 
   Janet *argv = janet_malloc(sizeof(Janet) * argn);
-  for (int i = 0; i < argn; i++) {
-    value field = Field(argv_value, i);
+  for (int32_t i = 0; i < argn; i++) {
+    auto field = Field(argv_value, i);
     argv[i] = Janet_val(field);
   }
 
-  Janet out = Janet_val(out_value);
+  auto out = Janet_val(out_value);
 
   // TODO support fiber arg
   // JanetFiber *fiber = janet_unwrap_fiber(Janet_val(fiber_arg));
 
-  JanetFiber *fiber = NULL;
+  JanetFiber *fiber = nullptr;
 
-  int res = janet_pcall(fun, argn, argv, &out, &fiber);
+  auto res = janet_pcall(fun, argn, argv, &out, &fiber);
   Janet_val(out_value) = out;
   CAMLreturn(Val_int(res));
 }
