@@ -7,4 +7,5 @@
  (foreign_stubs
   (language c)
   (names janet_stubs)
-  (include_dirs ../../vendor)))
+  (include_dirs ../../vendor))
+ (foreign_archives ../../vendor/janet))

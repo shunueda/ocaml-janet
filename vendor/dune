@@ -1,0 +1,22 @@
+(data_only_dirs janet)
+
+(rule
+ (targets janet.c)
+ (deps
+  (source_tree janet))
+ (action
+  (system
+   "tmp=$(mktemp -d) && cp -RL janet/. \"$tmp\" && make -s -C \"$tmp\" build/c/janet.c >&2 && cp \"$tmp/build/c/janet.c\" janet.c && rm -rf \"$tmp\"")))
+
+(rule
+ (action
+  (copy janet/src/include/janet.h janet.h)))
+
+(rule
+ (action
+  (copy janet/src/conf/janetconf.h janetconf.h)))
+
+(foreign_library
+ (archive_name janet)
+ (language c)
+ (names janet))

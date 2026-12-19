@@ -2,6 +2,7 @@
   perSystem = { pkgs, lib, ... }: {
     devshells.default = {
       packages = with pkgs; [
+        dune
         janet
 
         # LSPs

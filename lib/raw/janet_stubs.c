@@ -1,4 +1,4 @@
-#include "../../vendor/janet.c"
+#include "janet.h"
 #include <caml/alloc.h>
 #include <caml/custom.h>
 #include <caml/fail.h>

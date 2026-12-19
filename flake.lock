@@ -1,31 +1,19 @@
 {
   "nodes": {
-    "codegen": {
-      "inputs": {
-        "flake-parts": [
-          "flake-parts"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "systems": [
-          "systems"
-        ],
-        "treefmt-nix": [
-          "treefmt-nix"
-        ]
-      },
+    "blockinfile": {
+      "flake": false,
       "locked": {
-        "lastModified": 1794512954,
-        "narHash": "sha256-rXmXfEuk556xc1Yi/Mm/KTtb12Gnw3C5HRYWBgVpM5k=",
-        "owner": "anteriorcore",
-        "repo": "codegen",
-        "rev": "60f9018967da3e26185648322eaecd582a264192",
+        "lastModified": 1761260260,
+        "narHash": "sha256-pa5FBcIJzIFVZcR4m/v9PZZ+xyQBhHOUVe8A3lmBA8w=",
+        "owner": "dustinsand",
+        "repo": "blockinfile",
+        "rev": "5c3e2e7ee2c6d86ddafc8b004efad9c9915a3574",
         "type": "github"
       },
       "original": {
-        "owner": "anteriorcore",
-        "repo": "codegen",
+        "owner": "dustinsand",
+        "ref": "v0.1.11",
+        "repo": "blockinfile",
         "type": "github"
       }
     },
@@ -49,6 +37,57 @@
         "type": "github"
       }
     },
+    "dune": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794458801,
+        "narHash": "sha256-/TgwzkI59uHwPV4CE/4cwa8ARHUkD5ced6kTGXEzRaU=",
+        "owner": "ocaml",
+        "repo": "dune",
+        "rev": "b845053f93d094f89c2ca933f960d853e3588e52",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ocaml",
+        "ref": "3.25.0",
+        "repo": "dune",
+        "type": "github"
+      }
+    },
+    "dune2nix": {
+      "inputs": {
+        "devshell": [
+          "devshell"
+        ],
+        "dune": "dune",
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "systems": [
+          "systems"
+        ],
+        "tools": "tools",
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797603430,
+        "narHash": "sha256-5iSzfWv7E0bmJ42UdkGSBcffcSc4kT16+MxCeyWRfmA=",
+        "owner": "anteriorcore",
+        "repo": "dune2nix",
+        "rev": "427b7f55c9f6f838a08e599f7d88be5d749f007d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anteriorcore",
+        "repo": "dune2nix",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -69,20 +108,23 @@
         "type": "github"
       }
     },
-    "janet": {
-      "flake": false,
+    "globset": {
+      "inputs": {
+        "nixpkgs-lib": [
+          "nixpkgs"
+        ]
+      },
       "locked": {
-        "lastModified": 1795365890,
-        "narHash": "sha256-SyQ+czEr9iA01LJlg4j0/9JmWbibFau9O0naXMIXvKU=",
-        "owner": "janet-lang",
-        "repo": "janet",
-        "rev": "b80a5a9d941028f20b87d22905c2bc8276f6b634",
+        "lastModified": 1756146523,
+        "narHash": "sha256-dn8WNgwVQe0xBJ/d4CiRRcEVSgNclG6WSbqFEf6V024=",
+        "owner": "pdtpartners",
+        "repo": "globset",
+        "rev": "62da8904981f01dc7c97f56c3ea4f131a8393411",
         "type": "github"
       },
       "original": {
-        "owner": "janet-lang",
-        "ref": "v1.43.1",
-        "repo": "janet",
+        "owner": "pdtpartners",
+        "repo": "globset",
         "type": "github"
       }
     },
@@ -102,12 +144,47 @@
         "type": "github"
       }
     },
+    "package-lock2nix": {
+      "inputs": {
+        "flake-parts": [
+          "dune2nix",
+          "tools",
+          "flake-parts"
+        ],
+        "globset": "globset",
+        "nixpkgs": [
+          "dune2nix",
+          "tools",
+          "nixpkgs"
+        ],
+        "systems": [
+          "systems"
+        ],
+        "treefmt-nix": [
+          "dune2nix",
+          "tools",
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792800029,
+        "narHash": "sha256-wGXGEK513XVIQ1gRqYwqntAYDlH+VF7psaq0yBepHTA=",
+        "owner": "anteriorcore",
+        "repo": "package-lock2nix",
+        "rev": "62d43010cfbf23cf56c348a80761892c82145be5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anteriorcore",
+        "repo": "package-lock2nix",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
-        "codegen": "codegen",
         "devshell": "devshell",
+        "dune2nix": "dune2nix",
         "flake-parts": "flake-parts",
-        "janet": "janet",
         "nixpkgs": "nixpkgs",
         "systems": "systems",
         "treefmt-nix": "treefmt-nix"
@@ -125,6 +202,41 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
+        "type": "github"
+      }
+    },
+    "tools": {
+      "inputs": {
+        "blockinfile": "blockinfile",
+        "flake-parts": [
+          "dune2nix",
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "dune2nix",
+          "nixpkgs"
+        ],
+        "package-lock2nix": "package-lock2nix",
+        "systems": [
+          "dune2nix",
+          "systems"
+        ],
+        "treefmt-nix": [
+          "dune2nix",
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794514086,
+        "narHash": "sha256-ZXYmy1rOvi+cdd9wLynbjBCpm4wyFyI3gMwRsO/RG88=",
+        "owner": "anteriorcore",
+        "repo": "tools",
+        "rev": "5223ea2667107af352abeb3cb5b788048508fd84",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anteriorcore",
+        "repo": "tools",
         "type": "github"
       }
     },
