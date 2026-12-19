@@ -8,11 +8,11 @@
  (complete true)
  (used
   ((source
-    https://github.com/ocaml-dune/opam-overlays.git#99fc2e18c45b4761ed5f6d282910c03c97e32bce))
+    https://github.com/ocaml-dune/opam-overlays.git#934db65b311f36309fc0a7c198abf4bc92854c4e))
   ((source
     https://github.com/ocaml-dune/opam-repository-relocatable.git#d64df82c7e16de819a770cabf4066a06243ed80b))
   ((source
-    https://github.com/ocaml/opam-repository.git#775b013138607193262e620c010278492809e35f))))
+    https://github.com/ocaml/opam-repository.git#12bae3442e58300bdb25b7493eaf47a40f3e35f8))))
 
 (expanded_solver_variable_bindings
  (variable_values
