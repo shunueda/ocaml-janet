@@ -21,8 +21,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          submodules: true
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
       - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d
         if: github.repository_owner == 'shunueda'
@@ -35,8 +33,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          submodules: true
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877
       - run: nix flake show
       - run: nix flake lock --no-update-lock-file

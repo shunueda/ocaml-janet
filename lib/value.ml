@@ -1,6 +1,6 @@
 open! Core
 
-type t = Janet_raw.janet
+type t = Raw.t
 
 type fiber = t
 
@@ -41,54 +41,54 @@ type view =
   | Pointer of pointer
 
 let view j : view =
-  match Janet_raw.type_ j with
-  | Janet_raw.Number ->
-      Number (Janet_raw.unwrap_number j)
-  | Janet_raw.Nil ->
+  match Raw.type_ j with
+  | Raw.Number ->
+      Number (Raw.unwrap_number j)
+  | Raw.Nil ->
       Nil
-  | Janet_raw.Boolean ->
-      Boolean (Janet_raw.unwrap_boolean j)
-  | Janet_raw.Fiber ->
+  | Raw.Boolean ->
+      Boolean (Raw.unwrap_boolean j)
+  | Raw.Fiber ->
       Fiber j
-  | Janet_raw.String ->
-      String (Janet_raw.unwrap_string j)
-  | Janet_raw.Symbol ->
-      Symbol (Janet_raw.unwrap_symbol j)
-  | Janet_raw.Keyword ->
-      Keyword (Janet_raw.unwrap_keyword j)
-  | Janet_raw.Array ->
+  | Raw.String ->
+      String (Raw.unwrap_string j)
+  | Raw.Symbol ->
+      Symbol (Raw.unwrap_symbol j)
+  | Raw.Keyword ->
+      Keyword (Raw.unwrap_keyword j)
+  | Raw.Array ->
       Array j
-  | Janet_raw.Tuple ->
+  | Raw.Tuple ->
       Tuple j
-  | Janet_raw.Table ->
+  | Raw.Table ->
       Table j
-  | Janet_raw.Struct ->
+  | Raw.Struct ->
       Struct j
-  | Janet_raw.Buffer ->
+  | Raw.Buffer ->
       Buffer j
-  | Janet_raw.Function ->
+  | Raw.Function ->
       Function j
-  | Janet_raw.Cfunction ->
+  | Raw.Cfunction ->
       Cfunction j
-  | Janet_raw.Abstract ->
+  | Raw.Abstract ->
       Abstract j
-  | Janet_raw.Pointer ->
+  | Raw.Pointer ->
       Pointer j
 
 let wrap (v : view) =
   match v with
   | Number n ->
-      Janet_raw.wrap_number_safe n
+      Raw.wrap_number_safe n
   | Nil ->
-      Janet_raw.wrap_nil ()
+      Raw.wrap_nil ()
   | Boolean b ->
-      Janet_raw.wrap_boolean b
+      Raw.wrap_boolean b
   | String s ->
-      Janet_raw.stringv s
+      Raw.stringv s
   | Symbol s ->
-      Janet_raw.symbolv s
+      Raw.symbolv s
   | Keyword s ->
-      Janet_raw.keywordv s
+      Raw.keywordv s
   | Fiber h
   | Array h
   | Tuple h

@@ -1,4 +1,0 @@
-[submodule "vendor/janet"]
-	path = vendor/janet
-	url = https://github.com/janet-lang/janet
-	shallow = true

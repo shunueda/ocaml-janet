@@ -43,9 +43,9 @@ val view : t -> view
 val wrap : view -> t
 
 module Private : sig
-  val of_janet : Janet_raw.janet -> t
+  val of_janet : Raw.t -> t
 
-  val to_janet : t -> Janet_raw.janet
+  val to_janet : t -> Raw.t
 
   val of_table : table -> t
 
