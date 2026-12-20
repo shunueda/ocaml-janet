@@ -1,3 +1,19 @@
+(rule
+ (target janet.c)
+ (deps
+  (source_tree ../vendor/janet)
+  (sandbox always))
+ (action
+  (chdir
+   ../vendor/janet
+   (progn
+    (run %{make} build/c/janet.c)
+    (run cp build/c/janet.c %{target})))))
+
+(copy_files ../vendor/janet/src/include/janet.h)
+
+(copy_files ../vendor/janet/src/conf/janetconf.h)
+
 (library
  (name janet)
  (public_name janet)
@@ -7,6 +23,4 @@
   (pps ppx_jane))
  (foreign_stubs
   (language c)
-  (names janet_stubs)
-  (include_dirs ../vendor/janet))
- (foreign_archives ../vendor/janet/janet))
+  (names janet_stubs janet)))
