@@ -4,11 +4,11 @@ type t = Value.table
 
 let dostring ~str ~source env =
   let janet = Raw.wrap_nil () in
-  let e = Value.Private.of_table env |> Value.Private.to_janet in
+  let e = Value.Private.of_table env |> Value.Private.to_raw in
   let flag = Raw.dostring e str source janet in
   match flag with
   | 0 ->
-      Ok (Value.Private.of_janet janet)
+      Ok (Value.Private.of_raw janet)
   | _ ->
       let open Eval_error in
       let msg = Raw.unwrap_string janet in
@@ -26,7 +26,7 @@ let dostring_exn ~str ~source env =
 
 let create vm =
   let env =
-    match Raw.core_env () |> Value.Private.of_janet |> Value.view with
+    match Raw.core_env () |> Value.Private.of_raw |> Value.view with
     | Table t ->
         t
     | _ ->

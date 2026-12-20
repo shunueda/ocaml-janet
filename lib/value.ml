@@ -102,11 +102,11 @@ let wrap (v : view) =
       h
 
 module Private = struct
-  let of_janet j = j
+  let of_raw = Fn.id
 
-  let to_janet v = v
+  let to_raw = Fn.id
 
-  let of_table v = v
+  let of_table = Fn.id
 
-  let of_function v = v
+  let of_function = Fn.id
 end

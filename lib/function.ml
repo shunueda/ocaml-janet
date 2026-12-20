@@ -7,12 +7,12 @@ let pcall f args =
   let fiber = Raw.wrap_nil () in
   let flag =
     Raw.pcall
-      (Value.Private.of_function f |> Value.Private.to_janet)
+      (Value.Private.of_function f |> Value.Private.to_raw)
       (List.length args)
-      (args |> List.map ~f:Value.Private.to_janet |> Array.of_list)
+      (args |> List.map ~f:Value.Private.to_raw |> Array.of_list)
       janet fiber
   in
-  let result = janet |> Value.Private.of_janet in
+  let result = janet |> Value.Private.of_raw in
   if flag = Raw.signal_ok then Ok result else Error result
 
 let pcall_exn f args =
