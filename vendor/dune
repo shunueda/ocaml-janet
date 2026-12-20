@@ -9,7 +9,7 @@
   (chdir
    janet
    (progn
-    (run make build/c/janet.c)
+    (run %{make} build/c/janet.c)
     (run cp build/c/janet.c %{target})))))
 
 (rule
