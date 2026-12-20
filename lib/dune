@@ -10,10 +10,6 @@
     (run %{make} build/c/janet.c)
     (run cp build/c/janet.c %{target})))))
 
-(copy_files ../vendor/janet/src/include/janet.h)
-
-(copy_files ../vendor/janet/src/conf/janetconf.h)
-
 (library
  (name janet)
  (public_name janet)
@@ -23,4 +19,5 @@
   (pps ppx_jane))
  (foreign_stubs
   (language c)
-  (names janet_stubs janet)))
+  (names janet_stubs janet)
+  (include_dirs ../vendor/janet/src/include ../vendor/janet/src/conf)))
