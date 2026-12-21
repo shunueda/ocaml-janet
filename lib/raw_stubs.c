@@ -192,7 +192,7 @@ CAMLprim value ocaml_janet_array_push(value array_value, value x_value) {
 }
 
 CAMLprim value ocaml_janet_putindex(value ds_value, value index_value,
-                                   value x_value) {
+                                    value x_value) {
   CAMLparam3(ds_value, index_value, x_value);
   janet_putindex(Janet_val(ds_value), Int_val(index_value), Janet_val(x_value));
   CAMLreturn(Val_unit);

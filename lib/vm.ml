@@ -2,11 +2,7 @@ open! Core
 
 type t = {mutable alive: bool}
 
-let init () =
+let with_ f =
   let _ = Raw.init () in
-  {alive= true}
-
-let deinit vm =
-  if not vm.alive then failwith "VM is already deinitialized" ;
-  Raw.deinit () ;
-  vm.alive <- false
+  let vm = {alive= true} in
+  Exn.protect ~f:(fun () -> f vm) ~finally:Raw.deinit
