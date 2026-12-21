@@ -20,6 +20,14 @@ type kind =
   | Abstract
   | Pointer
 
+type binding =
+  | Binding_none
+  | Binding_def
+  | Binding_var
+  | Binding_macro
+  | Binding_dynamic_def
+  | Binding_dynamic_macro
+
 external init : unit -> int = "ocaml_janet_init"
 
 external deinit : unit -> unit = "ocaml_janet_deinit"
@@ -55,6 +63,12 @@ external unwrap_keyword : t -> string = "ocaml_janet_unwrap_keyword"
 external table_get : t -> t -> t = "ocaml_janet_table_get"
 
 external pcall : t -> int -> t array -> t -> t -> int = "ocaml_janet_pcall"
+
+external resolve : t -> t -> t -> binding = "ocaml_janet_resolve"
+
+external def : t -> string -> t -> string option -> unit = "ocaml_janet_def"
+
+external array_peek : t -> t = "ocaml_janet_array_peek"
 
 (* Constants *)
 let do_error_runtime = 0x01

@@ -148,3 +148,29 @@ CAMLprim value ocaml_janet_pcall(value fun_value, value argn_value,
   Janet_val(out_value) = out;
   CAMLreturn(Val_int(res));
 }
+
+CAMLprim value ocaml_janet_resolve(value env_value, value sym_value,
+                                   value out_value) {
+  CAMLparam3(env_value, sym_value, out_value);
+  JanetTable *env = janet_unwrap_table(Janet_val(env_value));
+  JanetSymbol sym = janet_unwrap_symbol(Janet_val(sym_value));
+  Janet out = Janet_val(out_value);
+  JanetBindingType type = janet_resolve(env, sym, &out);
+  Janet_val(out_value) = out;
+  CAMLreturn(Val_int(type));
+}
+
+CAMLprim value ocaml_janet_def(value env_value, value name_value,
+                               value val_value, value doc_value) {
+  CAMLparam4(env_value, name_value, val_value, doc_value);
+  JanetTable *env = janet_unwrap_table(Janet_val(env_value));
+  const char *doc = Is_some(doc_value) ? String_val(Some_val(doc_value)) : NULL;
+  janet_def(env, String_val(name_value), Janet_val(val_value), doc);
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ocaml_janet_array_peek(value array_value) {
+  CAMLparam1(array_value);
+  JanetArray *array = janet_unwrap_array(Janet_val(array_value));
+  CAMLreturn(alloc_janet(janet_array_peek(array)));
+}

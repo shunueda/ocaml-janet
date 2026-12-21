@@ -37,3 +37,22 @@ let create vm =
       t
   | _ ->
       failwith "unexpected"
+
+let lookup env name =
+  let out = Raw.wrap_nil () in
+  match
+    Raw.resolve
+      (Value.Private.of_table env |> Value.Private.to_raw)
+      (Raw.symbolv name) out
+  with
+  | Binding_none ->
+      None
+  | Binding_var ->
+      Some (Raw.array_peek out |> Value.Private.of_raw)
+  | Binding_def | Binding_macro | Binding_dynamic_def | Binding_dynamic_macro ->
+      Some (Value.Private.of_raw out)
+
+let define ?doc env name v =
+  Raw.def
+    (Value.Private.of_table env |> Value.Private.to_raw)
+    name (Value.Private.to_raw v) doc
