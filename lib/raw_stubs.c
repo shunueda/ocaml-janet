@@ -24,9 +24,12 @@ static value alloc_janet(Janet j) {
   return v;
 }
 
-int ocaml_janet_init(value unit) { return janet_init(); }
+CAMLprim value ocaml_janet_init(value unit) { return Val_int(janet_init()); }
 
-void ocaml_janet_deinit(value unit) { janet_deinit(); }
+CAMLprim value ocaml_janet_deinit(value unit) {
+  janet_deinit();
+  return Val_unit;
+}
 
 CAMLprim value ocaml_janet_core_env(value unit) {
   CAMLparam1(unit);
@@ -173,4 +176,30 @@ CAMLprim value ocaml_janet_array_peek(value array_value) {
   CAMLparam1(array_value);
   JanetArray *array = janet_unwrap_array(Janet_val(array_value));
   CAMLreturn(alloc_janet(janet_array_peek(array)));
+}
+
+CAMLprim value ocaml_janet_array(value capacity_value) {
+  CAMLparam1(capacity_value);
+  CAMLreturn(
+      alloc_janet(janet_wrap_array(janet_array(Int_val(capacity_value)))));
+}
+
+CAMLprim value ocaml_janet_array_push(value array_value, value x_value) {
+  CAMLparam2(array_value, x_value);
+  janet_array_push(janet_unwrap_array(Janet_val(array_value)),
+                   Janet_val(x_value));
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ocaml_janet_putindex(value ds_value, value index_value,
+                                   value x_value) {
+  CAMLparam3(ds_value, index_value, x_value);
+  janet_putindex(Janet_val(ds_value), Int_val(index_value), Janet_val(x_value));
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ocaml_janet_gcroot(value root_value) {
+  CAMLparam1(root_value);
+  janet_gcroot(Janet_val(root_value));
+  CAMLreturn(Val_unit);
 }

@@ -70,6 +70,14 @@ external def : t -> string -> t -> string option -> unit = "ocaml_janet_def"
 
 external array_peek : t -> t = "ocaml_janet_array_peek"
 
+external array : int -> t = "ocaml_janet_array"
+
+external array_push : t -> t -> unit = "ocaml_janet_array_push"
+
+external putindex : t -> int -> t -> unit = "ocaml_janet_putindex"
+
+external gcroot : t -> unit = "ocaml_janet_gcroot"
+
 (* Constants *)
 let do_error_runtime = 0x01
 
