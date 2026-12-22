@@ -256,3 +256,10 @@ let%expect_test "tuple from janet" =
       failwith "unexpected"
   end ;
   [%expect {| 2 |}]
+
+let%expect_test "buffer built from ocaml" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  Janet.Env.define env "b" (Buffer (Janet.Buffer.of_string vm "hello")) ;
+  let _ = Janet.Env.dostring_exn env ~str:"(pp b)" ~source:"a" in
+  [%expect {| @"hello" |}]

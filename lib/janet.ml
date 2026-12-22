@@ -5,6 +5,7 @@ module Table = Table
 module Struct = Struct
 module Array = Array
 module Tuple = Tuple
+module Buffer = Buffer
 module Function = Function
 module Closure = Closure
 module Eval_error = Eval_error
