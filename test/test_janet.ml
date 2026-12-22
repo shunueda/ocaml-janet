@@ -238,3 +238,10 @@ let%expect_test "struct built from ocaml" =
   let st = Janet.Struct.of_alist vm [(Keyword "a", Number 1.)] in
   print_s [%sexp (Janet.Struct.get st (Keyword "a") : Janet.Value.t)] ;
   [%expect {| 1 |}]
+
+let%expect_test "array built from ocaml" =
+  let@ vm = Janet.Vm.with_ in
+  let a = Janet.Array.create vm in
+  Janet.Array.push a (Number 1.) ;
+  print_s [%sexp (Janet.Array.get a 0 : Janet.Value.t)] ;
+  [%expect {| 1 |}]
