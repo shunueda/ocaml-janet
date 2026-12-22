@@ -11,7 +11,7 @@
           fileset = pkgs.lib.fileset.unions [
             ../dune-project
             ../dune.lock
-            ../bin
+            ../demo
             ../lib
             ../test
             ../vendor
