@@ -117,6 +117,7 @@ CAMLprim value ocaml_janet_pcall(value fun_value, value argn_value,
   JanetFiber *fiber = NULL;
 
   int res = janet_pcall(fun, argn, argv, &out, &fiber);
+  janet_free(argv);
   Janet_val(out_value) = out;
   CAMLreturn(Val_int(res));
 }
