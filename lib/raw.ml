@@ -82,6 +82,21 @@ external table : int -> t = "ocaml_janet_table"
 
 external table_put : t -> t -> t -> unit = "ocaml_janet_table_put"
 
+external length : t -> int = "ocaml_janet_length"
+
+external get : t -> t -> t = "ocaml_janet_get"
+
+external tuple_n : t array -> int -> t = "ocaml_janet_tuple_n"
+
+external table_to_struct : t -> t = "ocaml_janet_table_to_struct"
+
+external buffer : int -> t = "ocaml_janet_buffer"
+
+external buffer_push_bytes : t -> string -> unit
+  = "ocaml_janet_buffer_push_bytes"
+
+external to_string : t -> t = "ocaml_janet_to_string"
+
 (* Constants *)
 let do_error_runtime = 0x01
 

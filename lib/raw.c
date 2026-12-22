@@ -187,3 +187,52 @@ CAMLprim value ocaml_janet_table_put(value table_value, value key_value,
                   Janet_val(key_value), Janet_val(x_value));
   CAMLreturn(Val_unit);
 }
+
+CAMLprim value ocaml_janet_length(value x_value) {
+  CAMLparam1(x_value);
+  CAMLreturn(Val_int(janet_length(Janet_val(x_value))));
+}
+
+CAMLprim value ocaml_janet_get(value ds_value, value key_value) {
+  CAMLparam2(ds_value, key_value);
+  CAMLreturn(alloc_janet(janet_get(Janet_val(ds_value), Janet_val(key_value))));
+}
+
+CAMLprim value ocaml_janet_tuple_n(value values_value, value n_value) {
+  CAMLparam2(values_value, n_value);
+  int32_t n = Int_val(n_value);
+  Janet *values = janet_malloc(sizeof(Janet) * n);
+  for (int32_t i = 0; i < n; i++) {
+    values[i] = Janet_val(Field(values_value, i));
+  }
+  JanetTuple tuple = janet_tuple_n(values, n);
+  janet_free(values);
+  CAMLreturn(alloc_janet(janet_wrap_tuple(tuple)));
+}
+
+CAMLprim value ocaml_janet_table_to_struct(value table_value) {
+  CAMLparam1(table_value);
+  CAMLreturn(alloc_janet(janet_wrap_struct(
+      janet_table_to_struct(janet_unwrap_table(Janet_val(table_value))))));
+}
+
+CAMLprim value ocaml_janet_buffer(value capacity_value) {
+  CAMLparam1(capacity_value);
+  CAMLreturn(
+      alloc_janet(janet_wrap_buffer(janet_buffer(Int_val(capacity_value)))));
+}
+
+CAMLprim value ocaml_janet_buffer_push_bytes(value buffer_value,
+                                             value string_value) {
+  CAMLparam2(buffer_value, string_value);
+  janet_buffer_push_bytes(janet_unwrap_buffer(Janet_val(buffer_value)),
+                          OCAML_BYTES(string_value),
+                          OCAML_LENGTH(string_value));
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ocaml_janet_to_string(value x_value) {
+  CAMLparam1(x_value);
+  CAMLreturn(
+      alloc_janet(janet_wrap_string(janet_to_string(Janet_val(x_value)))));
+}
