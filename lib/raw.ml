@@ -78,6 +78,10 @@ external putindex : t -> int -> t -> unit = "ocaml_janet_putindex"
 
 external gcroot : t -> unit = "ocaml_janet_gcroot"
 
+external table : int -> t = "ocaml_janet_table"
+
+external table_put : t -> t -> t -> unit = "ocaml_janet_table_put"
+
 (* Constants *)
 let do_error_runtime = 0x01
 

@@ -203,3 +203,17 @@ CAMLprim value ocaml_janet_gcroot(value root_value) {
   janet_gcroot(Janet_val(root_value));
   CAMLreturn(Val_unit);
 }
+
+CAMLprim value ocaml_janet_table(value capacity_value) {
+  CAMLparam1(capacity_value);
+  CAMLreturn(
+      alloc_janet(janet_wrap_table(janet_table(Int_val(capacity_value)))));
+}
+
+CAMLprim value ocaml_janet_table_put(value table_value, value key_value,
+                                     value x_value) {
+  CAMLparam3(table_value, key_value, x_value);
+  janet_table_put(janet_unwrap_table(Janet_val(table_value)),
+                  Janet_val(key_value), Janet_val(x_value));
+  CAMLreturn(Val_unit);
+}
