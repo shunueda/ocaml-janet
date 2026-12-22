@@ -97,6 +97,8 @@ external buffer_push_bytes : t -> string -> unit
 
 external to_string : t -> t = "ocaml_janet_to_string"
 
+external describe : t -> t = "ocaml_janet_description"
+
 (* Constants *)
 let do_error_runtime = 0x01
 

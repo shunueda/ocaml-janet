@@ -225,3 +225,10 @@ let%expect_test "closure dropped by janet is released" =
   Gc.full_major () ;
   let _ = Janet.Env.dostring_exn env ~str:"(gccollect)" ~source:"a" in
   Gc.full_major () ; [%expect {| released |}]
+
+let%expect_test "table built from ocaml" =
+  let@ vm = Janet.Vm.with_ in
+  let t = Janet.Table.of_alist vm [(Keyword "a", Number 1.)] in
+  Janet.Table.put t (Keyword "b") (Number 2.) ;
+  print_s [%sexp (Janet.Table.get t (Keyword "b") : Janet.Value.t)] ;
+  [%expect {| 2 |}]

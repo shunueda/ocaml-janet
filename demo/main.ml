@@ -24,11 +24,9 @@ let eval env line =
 let () =
   let@ vm = Janet.Vm.with_ in
   let env = Janet.Env.create vm in
-
   (* Custom OCaml function *)
   Janet.Env.define env "ocaml/version"
     (Janet.Closure.create vm (fun _ -> String Stdlib.Sys.ocaml_version)) ;
-
   prompt () ;
   In_channel.iter_lines In_channel.stdin ~f:(fun line ->
       eval env line ; prompt () ) ;

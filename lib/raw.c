@@ -236,3 +236,9 @@ CAMLprim value ocaml_janet_to_string(value x_value) {
   CAMLreturn(
       alloc_janet(janet_wrap_string(janet_to_string(Janet_val(x_value)))));
 }
+
+CAMLprim value ocaml_janet_description(value x_value) {
+  CAMLparam1(x_value);
+  CAMLreturn(
+      alloc_janet(janet_wrap_string(janet_description(Janet_val(x_value)))));
+}

@@ -51,6 +51,10 @@ let to_raw t =
   Root.drain t.session ;
   t.raw
 
+let to_string_hum t = Raw.describe (to_raw t) |> Raw.unwrap_string
+
+let sexp_of_t t = Sexp.Atom (to_string_hum t)
+
 let view j : data =
   let raw = to_raw j in
   match Raw.type_ raw with

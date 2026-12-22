@@ -1,4 +1,4 @@
-type t
+type t [@@deriving sexp_of]
 
 type fiber
 
@@ -39,6 +39,8 @@ type data =
   | Pointer of pointer
 
 val view : t -> data
+
+val to_string_hum : t -> string
 
 module Private : sig
   val of_raw : Raw.t -> t
