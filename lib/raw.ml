@@ -99,12 +99,22 @@ external to_string : t -> t = "ocaml_janet_to_string"
 
 external describe : t -> t = "ocaml_janet_description"
 
+external pretty : t -> int -> int -> t -> t = "ocaml_janet_pretty"
+
 (* Constants *)
 let do_error_runtime = 0x01
 
 let do_error_compile = 0x02
 
 let do_error_parse = 0x04
+
+let recursion_guard = 1024
+
+let pretty_color = 1
+
+let pretty_oneline = 2
+
+let pretty_notrunc = 4
 
 let signal_ok = 0
 

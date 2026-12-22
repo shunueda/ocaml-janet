@@ -3,21 +3,13 @@ open! Core
 
 let ( let@ ) f k = f k
 
-let janet_pp_value env value =
-  let pp = Janet.Env.lookup env "pp" in
-  match Option.map pp ~f:Janet.Value.view with
-  | Some (Function pp) ->
-      ignore (Janet.Function.pcall pp [Janet.Value.view value])
-  | _ ->
-      ()
-
 let prompt () = printf "janet> %!"
 
 let eval env line =
   if line |> String.strip |> String.is_empty |> not then
     match Janet.Env.dostring env ~str:line ~source:"repl" with
     | Ok value ->
-        janet_pp_value env value
+        print_endline (Janet.Value.to_string_hum value)
     | Error _ ->
         ()
 

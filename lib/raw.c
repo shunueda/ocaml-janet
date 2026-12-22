@@ -242,3 +242,12 @@ CAMLprim value ocaml_janet_description(value x_value) {
   CAMLreturn(
       alloc_janet(janet_wrap_string(janet_description(Janet_val(x_value)))));
 }
+
+CAMLprim value ocaml_janet_pretty(value buffer_value, value depth_value,
+                                  value flags_value, value x_value) {
+  CAMLparam4(buffer_value, depth_value, flags_value, x_value);
+  JanetBuffer *buffer = janet_pretty(
+      janet_unwrap_buffer(Janet_val(buffer_value)), Int_val(depth_value),
+      Int_val(flags_value), Janet_val(x_value));
+  CAMLreturn(alloc_janet(janet_wrap_buffer(buffer)));
+}

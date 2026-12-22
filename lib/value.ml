@@ -51,7 +51,9 @@ let to_raw t =
   Root.drain t.session ;
   t.raw
 
-let to_string_hum t = Raw.describe (to_raw t) |> Raw.unwrap_string
+let to_string_hum t =
+  Raw.pretty (Raw.buffer 0) Raw.recursion_guard Raw.pretty_oneline (to_raw t)
+  |> Raw.to_string |> Raw.unwrap_string
 
 let sexp_of_t t = Sexp.Atom (to_string_hum t)
 
