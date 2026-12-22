@@ -11,8 +11,15 @@ let create ?(capacity = 0) _ =
 
 let push t data = Raw.array_push (raw t) (input data)
 
+let of_list vm items =
+  let t = create ~capacity:(List.length items) vm in
+  List.iter items ~f:(push t) ;
+  t
+
 let get t i =
   Raw.get (raw t) (Raw.wrap_number_safe (Float.of_int i))
   |> Value.Private.of_raw
 
 let length t = Raw.length (raw t)
+
+let to_list t = List.init (length t) ~f:(get t)

@@ -296,3 +296,20 @@ let%expect_test "pcall_exn raises on error" =
       failwith "unexpected"
   end ;
   [%expect {| 42 |}]
+
+let%expect_test "array of_list and to_list" =
+  let@ vm = Janet.Vm.with_ in
+  let a = Janet.Array.of_list vm [Number 1.; Number 2.] in
+  print_s [%sexp (Janet.Array.to_list a : Janet.Value.t list)] ;
+  [%expect {| (1 2) |}]
+
+let%expect_test "tuple of_list and to_list" =
+  let@ vm = Janet.Vm.with_ in
+  let t = Janet.Tuple.of_list vm [Number 1.; Number 2.] in
+  print_s [%sexp (Janet.Tuple.to_list t : Janet.Value.t list)] ;
+  [%expect {| (1 2) |}]
+
+let%expect_test "buffer to_string" =
+  let@ vm = Janet.Vm.with_ in
+  print_endline (Janet.Buffer.to_string (Janet.Buffer.of_string vm "hello")) ;
+  [%expect {| hello |}]

@@ -10,3 +10,5 @@ let of_string _ s =
   buffer |> Value.Private.of_raw |> Value.Private.to_buffer
 
 let length t = Raw.length (raw t)
+
+let to_string t = Raw.to_string (raw t) |> Raw.unwrap_string

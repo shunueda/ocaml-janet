@@ -11,7 +11,7 @@ let pcall f args =
       (List.length args)
       ( args
       |> List.map ~f:(Fn.compose Value.Private.to_raw Value.Private.wrap)
-      |> Array.of_list )
+      |> Core.Array.of_list )
       janet fiber
   in
   let result = janet |> Value.Private.of_raw in
