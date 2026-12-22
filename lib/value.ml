@@ -122,5 +122,23 @@ module Private = struct
 
   let of_table = Fn.id
 
+  let to_table = Fn.id
+
   let of_function = Fn.id
+
+  let of_array = Fn.id
+
+  let to_array = Fn.id
+
+  let of_tuple = Fn.id
+
+  let to_tuple = Fn.id
+
+  let of_struct = Fn.id
+
+  let to_struct = Fn.id
+
+  let of_buffer = Fn.id
+
+  let to_buffer = Fn.id
 end

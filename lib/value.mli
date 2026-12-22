@@ -49,5 +49,23 @@ module Private : sig
 
   val of_table : table -> t
 
+  val to_table : t -> table
+
   val of_function : function_ -> t
+
+  val of_array : array -> t
+
+  val to_array : t -> array
+
+  val of_tuple : tuple -> t
+
+  val to_tuple : t -> tuple
+
+  val of_struct : struct_ -> t
+
+  val to_struct : t -> struct_
+
+  val of_buffer : buffer -> t
+
+  val to_buffer : t -> buffer
 end
