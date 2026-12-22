@@ -30,13 +30,13 @@ let create vm =
     | Table t ->
         t
     | _ ->
-        failwith "something seriously wrong"
+        raise_s [%message "Janet core env is not a table"]
   in
   match dostring_exn ~str:"(make-env)" ~source:"main" env |> Value.view with
   | Table t ->
       t
   | _ ->
-      failwith "unexpected"
+      raise_s [%message "(make-env) did not return a table"]
 
 let lookup env name =
   let out = Raw.wrap_nil () in
