@@ -232,3 +232,9 @@ let%expect_test "table built from ocaml" =
   Janet.Table.put t (Keyword "b") (Number 2.) ;
   print_s [%sexp (Janet.Table.get t (Keyword "b") : Janet.Value.t)] ;
   [%expect {| 2 |}]
+
+let%expect_test "struct built from ocaml" =
+  let@ vm = Janet.Vm.with_ in
+  let st = Janet.Struct.of_alist vm [(Keyword "a", Number 1.)] in
+  print_s [%sexp (Janet.Struct.get st (Keyword "a") : Janet.Value.t)] ;
+  [%expect {| 1 |}]
