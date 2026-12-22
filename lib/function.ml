@@ -10,7 +10,7 @@ let pcall f args =
       (Value.Private.of_function f |> Value.Private.to_raw)
       (List.length args)
       ( args
-      |> List.map ~f:(Fn.compose Value.Private.to_raw Value.wrap)
+      |> List.map ~f:(Fn.compose Value.Private.to_raw Value.Private.wrap)
       |> Array.of_list )
       janet fiber
   in

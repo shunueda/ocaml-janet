@@ -1,6 +1,6 @@
 open! Core
 
-type t = Raw.t
+type t = {raw: Raw.t; session: Root.session; id: int}
 
 type fiber = t
 
@@ -40,22 +40,34 @@ type data =
   | Abstract of abstract
   | Pointer of pointer
 
+let of_raw raw =
+  let session, id = Root.register raw in
+  let t = {raw; session; id} in
+  Gc.Expert.add_finalizer_exn t (fun t -> Root.release t.session t.id) ;
+  t
+
+let to_raw t =
+  if not (Root.is_live t.session) then invalid_arg "stale Janet value" ;
+  Root.drain t.session ;
+  t.raw
+
 let view j : data =
-  match Raw.type_ j with
+  let raw = to_raw j in
+  match Raw.type_ raw with
   | Raw.Number ->
-      Number (Raw.unwrap_number j)
+      Number (Raw.unwrap_number raw)
   | Raw.Nil ->
       Nil
   | Raw.Boolean ->
-      Boolean (Raw.unwrap_boolean j)
+      Boolean (Raw.unwrap_boolean raw)
   | Raw.Fiber ->
       Fiber j
   | Raw.String ->
-      String (Raw.unwrap_string j)
+      String (Raw.unwrap_string raw)
   | Raw.Symbol ->
-      Symbol (Raw.unwrap_symbol j)
+      Symbol (Raw.unwrap_symbol raw)
   | Raw.Keyword ->
-      Keyword (Raw.unwrap_keyword j)
+      Keyword (Raw.unwrap_keyword raw)
   | Raw.Array ->
       Array j
   | Raw.Tuple ->
@@ -78,17 +90,17 @@ let view j : data =
 let wrap (v : data) =
   match v with
   | Number n ->
-      Raw.wrap_number_safe n
+      of_raw (Raw.wrap_number_safe n)
   | Nil ->
-      Raw.wrap_nil ()
+      of_raw (Raw.wrap_nil ())
   | Boolean b ->
-      Raw.wrap_boolean b
+      of_raw (Raw.wrap_boolean b)
   | String s ->
-      Raw.stringv s
+      of_raw (Raw.stringv s)
   | Symbol s ->
-      Raw.symbolv s
+      of_raw (Raw.symbolv s)
   | Keyword s ->
-      Raw.keywordv s
+      of_raw (Raw.keywordv s)
   | Fiber h
   | Array h
   | Tuple h
@@ -102,9 +114,11 @@ let wrap (v : data) =
       h
 
 module Private = struct
-  let of_raw = Fn.id
+  let of_raw = of_raw
 
-  let to_raw = Fn.id
+  let to_raw = to_raw
+
+  let wrap = wrap
 
   let of_table = Fn.id
 

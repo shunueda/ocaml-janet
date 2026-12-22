@@ -107,3 +107,52 @@ let%expect_test "define" =
   Janet.Env.define env "greeting" (String "hello") ;
   let _ = Janet.Env.dostring_exn env ~str:"(print greeting)" ~source:"a" in
   [%expect {| hello |}]
+
+let%expect_test "value held by ocaml survives janet gc" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  let _ =
+    Janet.Env.dostring_exn env ~str:"(def weak (array/weak 1))" ~source:"a"
+  in
+  let held =
+    Janet.Env.dostring_exn env ~str:"(let [t @{:a 1}] (array/push weak t) t)"
+      ~source:"a"
+  in
+  let _ =
+    Janet.Env.dostring_exn env ~str:"(gccollect) (pp (get weak 0))" ~source:"a"
+  in
+  ignore (held : Janet.Value.t) ;
+  [%expect {| @{:a 1} |}]
+
+let%expect_test "value dropped by ocaml is collected by janet" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  let _ =
+    Janet.Env.dostring_exn env ~str:"(def weak (array/weak 1))" ~source:"a"
+  in
+  let () =
+    let held =
+      Janet.Env.dostring_exn env ~str:"(let [t @{:a 1}] (array/push weak t) t)"
+        ~source:"a"
+    in
+    ignore (held : Janet.Value.t)
+  in
+  Gc.full_major () ;
+  let _ =
+    Janet.Env.dostring_exn env ~str:"(gccollect) (pp (get weak 0))" ~source:"a"
+  in
+  [%expect {| nil |}]
+
+let%expect_test "value used after vm is gone raises" =
+  let v =
+    let@ vm = Janet.Vm.with_ in
+    let env = Janet.Env.create vm in
+    Janet.Env.dostring_exn env ~str:"@{}" ~source:"a"
+  in
+  begin match Janet.Value.view v with
+  | _ ->
+      print_endline "no error"
+  | exception Invalid_argument msg ->
+      print_endline msg
+  end ;
+  [%expect {| stale Janet value |}]

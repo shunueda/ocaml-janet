@@ -40,12 +40,12 @@ type data =
 
 val view : t -> data
 
-val wrap : data -> t
-
 module Private : sig
   val of_raw : Raw.t -> t
 
   val to_raw : t -> Raw.t
+
+  val wrap : data -> t
 
   val of_table : table -> t
 

@@ -41,9 +41,7 @@ let create vm =
 let lookup env name =
   let out = Raw.wrap_nil () in
   match
-    Raw.resolve
-      (Value.Private.of_table env |> Value.Private.to_raw)
-      (Raw.symbolv name) out
+    Raw.resolve Value.Private.(of_table env |> to_raw) (Raw.symbolv name) out
   with
   | Binding_none ->
       None
@@ -53,8 +51,4 @@ let lookup env name =
       Some (Value.Private.of_raw out)
 
 let define ?doc env name v =
-  Raw.def
-    (Value.Private.of_table env |> Value.Private.to_raw)
-    name
-    (Value.wrap v |> Value.Private.to_raw)
-    doc
+  Value.Private.(Raw.def (of_table env |> to_raw) name (wrap v |> to_raw) doc)
