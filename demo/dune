@@ -1,0 +1,6 @@
+(executable
+ (name main)
+ (public_name ocaml-janet)
+ (libraries janet core)
+ (preprocess
+  (pps ppx_jane)))

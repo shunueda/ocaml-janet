@@ -32,9 +32,19 @@ static Janet closure_call(void *data, int32_t argc, Janet *argv) {
   return out;
 }
 
-static const JanetAbstractType closure_type = {
-    "ocaml/closure", closure_gc, NULL, NULL, NULL, NULL, NULL, NULL,
-    NULL,            NULL,       NULL, closure_call, JANET_ATEND_CALL};
+static const JanetAbstractType closure_type = {"ocaml/closure",
+                                               closure_gc,
+                                               NULL,
+                                               NULL,
+                                               NULL,
+                                               NULL,
+                                               NULL,
+                                               NULL,
+                                               NULL,
+                                               NULL,
+                                               NULL,
+                                               closure_call,
+                                               JANET_ATEND_CALL};
 
 CAMLprim value ocaml_janet_closure(value fn_value) {
   CAMLparam1(fn_value);

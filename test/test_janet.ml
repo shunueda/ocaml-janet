@@ -177,7 +177,8 @@ let%expect_test "call ocaml from janet" =
 let%expect_test "ocaml exception becomes janet error" =
   let@ vm = Janet.Vm.with_ in
   let env = Janet.Env.create vm in
-  Janet.Env.define env "boom" (Janet.Closure.create vm (fun _ -> failwith "boom")) ;
+  Janet.Env.define env "boom"
+    (Janet.Closure.create vm (fun _ -> failwith "boom")) ;
   let _ =
     Janet.Env.dostring_exn env
       ~str:"(print (match (protect (boom)) [true _] `ok` [false e] e))"
@@ -194,7 +195,8 @@ let%expect_test "callback can keep its arguments" =
          kept := List.hd args ;
          Nil ) ) ;
   let _ =
-    Janet.Env.dostring_exn env ~str:"(keep @{:a `kept`}) (gccollect)" ~source:"a"
+    Janet.Env.dostring_exn env ~str:"(keep @{:a `kept`}) (gccollect)"
+      ~source:"a"
   in
   begin match Option.map !kept ~f:Janet.Value.view with
   | Some (Table t) -> (
@@ -222,5 +224,4 @@ let%expect_test "closure dropped by janet is released" =
   in
   Gc.full_major () ;
   let _ = Janet.Env.dostring_exn env ~str:"(gccollect)" ~source:"a" in
-  Gc.full_major () ;
-  [%expect {| released |}]
+  Gc.full_major () ; [%expect {| released |}]

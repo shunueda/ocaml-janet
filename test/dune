@@ -4,3 +4,6 @@
  (inline_tests)
  (preprocess
   (pps ppx_jane)))
+
+(cram
+ (deps %{bin:ocaml-janet}))
