@@ -18,4 +18,8 @@ let pcall f args =
   if flag = Raw.signal_ok then Ok result else Error result
 
 let pcall_exn f args =
-  match pcall f args with Ok v -> v | Error _ -> failwith "TODO"
+  match pcall f args with
+  | Ok v ->
+      v
+  | Error e ->
+      e |> Value.to_string |> Error.of_string |> Error.raise

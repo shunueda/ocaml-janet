@@ -278,3 +278,21 @@ let%expect_test "buffer built from ocaml" =
   Janet.Env.define env "b" (Buffer (Janet.Buffer.of_string vm "hello")) ;
   let _ = Janet.Env.dostring_exn env ~str:"(pp b)" ~source:"a" in
   [%expect {| @"hello" |}]
+
+let%expect_test "pcall_exn raises on error" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  let value =
+    Janet.Env.dostring_exn env ~str:"(fn [] (error 42))" ~source:"a"
+  in
+  begin match Janet.Value.view value with
+  | Function f -> (
+    match Janet.Function.pcall_exn f [] with
+    | _ ->
+        print_endline "no error"
+    | exception exn ->
+        print_s [%sexp (exn : exn)] )
+  | _ ->
+      failwith "unexpected"
+  end ;
+  [%expect {| 42 |}]

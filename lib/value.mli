@@ -40,6 +40,8 @@ type data =
 
 val view : t -> data
 
+val to_string : t -> string
+
 val to_string_hum : t -> string
 
 module Private : sig
