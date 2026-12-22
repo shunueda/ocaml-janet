@@ -53,8 +53,7 @@ let%expect_test "table" =
   let value = Janet.Env.dostring_exn env ~str:"@{`a` `b`}" ~source:"a" in
   begin match Janet.Value.view value with
   | Table j ->
-      let key = Janet.Value.String "a" |> Janet.Value.wrap in
-      let v = Janet.Table.get j key in
+      let v = Janet.Table.get j (String "a") in
       begin match Janet.Value.view v with
       | String s ->
           print_endline s
@@ -74,11 +73,7 @@ let%expect_test "call function from ocaml" =
   in
   begin match Janet.Value.view value with
   | Function f ->
-      let v =
-        Janet.Function.pcall_exn f
-          [ Janet.Value.Number 1. |> Janet.Value.wrap
-          ; Janet.Value.Number 2. |> Janet.Value.wrap ]
-      in
+      let v = Janet.Function.pcall_exn f [Number 1.; Number 2.] in
       begin match Janet.Value.view v with
       | Number n ->
           n |> Float.to_string |> print_endline
@@ -89,3 +84,26 @@ let%expect_test "call function from ocaml" =
       failwith "unexpected"
   end ;
   [%expect {| 3. |}]
+
+let%expect_test "lookup" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  let _ = Janet.Env.dostring_exn env ~str:"(def x 42)" ~source:"a" in
+  begin match Janet.Env.lookup env "x" with
+  | Some v -> (
+    match Janet.Value.view v with
+    | Number n ->
+        n |> Float.to_string |> print_endline
+    | _ ->
+        failwith "unexpected" )
+  | None ->
+      failwith "unexpected"
+  end ;
+  [%expect {| 42. |}]
+
+let%expect_test "define" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  Janet.Env.define env "greeting" (String "hello") ;
+  let _ = Janet.Env.dostring_exn env ~str:"(print greeting)" ~source:"a" in
+  [%expect {| hello |}]

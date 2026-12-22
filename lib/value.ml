@@ -22,7 +22,7 @@ type abstract = t
 
 type pointer = t
 
-type view =
+type data =
   | Number of float
   | Nil
   | Boolean of bool
@@ -40,7 +40,7 @@ type view =
   | Abstract of abstract
   | Pointer of pointer
 
-let view j : view =
+let view j : data =
   match Raw.type_ j with
   | Raw.Number ->
       Number (Raw.unwrap_number j)
@@ -75,7 +75,7 @@ let view j : view =
   | Raw.Pointer ->
       Pointer j
 
-let wrap (v : view) =
+let wrap (v : data) =
   match v with
   | Number n ->
       Raw.wrap_number_safe n

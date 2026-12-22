@@ -20,7 +20,7 @@ type abstract
 
 type pointer
 
-type view =
+type data =
   | Number of float
   | Nil
   | Boolean of bool
@@ -38,9 +38,9 @@ type view =
   | Abstract of abstract
   | Pointer of pointer
 
-val view : t -> view
+val view : t -> data
 
-val wrap : view -> t
+val wrap : data -> t
 
 module Private : sig
   val of_raw : Raw.t -> t

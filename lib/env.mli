@@ -11,4 +11,4 @@ val dostring_exn : str:string -> source:string -> t -> Value.t
 
 val lookup : t -> string -> Value.t option
 
-val define : ?doc:string -> t -> string -> Value.t -> unit
+val define : ?doc:string -> t -> string -> Value.data -> unit

@@ -55,4 +55,6 @@ let lookup env name =
 let define ?doc env name v =
   Raw.def
     (Value.Private.of_table env |> Value.Private.to_raw)
-    name (Value.Private.to_raw v) doc
+    name
+    (Value.wrap v |> Value.Private.to_raw)
+    doc
