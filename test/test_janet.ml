@@ -156,3 +156,71 @@ let%expect_test "value used after vm is gone raises" =
       print_endline msg
   end ;
   [%expect {| stale Janet value |}]
+
+let%expect_test "call ocaml from janet" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  let add =
+    Janet.Closure.create vm (fun args ->
+        match List.map args ~f:Janet.Value.view with
+        | [Number a; Number b] ->
+            Number (a +. b)
+        | _ ->
+            failwith "expected two numbers" )
+  in
+  Janet.Env.define env "add" add ;
+  let _ =
+    Janet.Env.dostring_exn env ~str:"(gccollect) (print (add 1 2))" ~source:"a"
+  in
+  [%expect {| 3 |}]
+
+let%expect_test "ocaml exception becomes janet error" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  Janet.Env.define env "boom" (Janet.Closure.create vm (fun _ -> failwith "boom")) ;
+  let _ =
+    Janet.Env.dostring_exn env
+      ~str:"(print (match (protect (boom)) [true _] `ok` [false e] e))"
+      ~source:"a"
+  in
+  [%expect {| (Failure boom) |}]
+
+let%expect_test "callback can keep its arguments" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  let kept = ref None in
+  Janet.Env.define env "keep"
+    (Janet.Closure.create vm (fun args ->
+         kept := List.hd args ;
+         Nil ) ) ;
+  let _ =
+    Janet.Env.dostring_exn env ~str:"(keep @{:a `kept`}) (gccollect)" ~source:"a"
+  in
+  begin match Option.map !kept ~f:Janet.Value.view with
+  | Some (Table t) -> (
+    match Janet.Table.get t (Keyword "a") |> Janet.Value.view with
+    | String s ->
+        print_endline s
+    | _ ->
+        failwith "unexpected" )
+  | _ ->
+      failwith "unexpected"
+  end ;
+  [%expect {| kept |}]
+
+let%expect_test "closure dropped by janet is released" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  let () =
+    let marker = ref () in
+    Gc.Expert.add_finalizer_exn marker (fun _ -> print_endline "released") ;
+    ignore
+      ( Janet.Closure.create vm (fun _ ->
+            ignore (marker : unit ref) ;
+            Nil )
+        : Janet.Value.data )
+  in
+  Gc.full_major () ;
+  let _ = Janet.Env.dostring_exn env ~str:"(gccollect)" ~source:"a" in
+  Gc.full_major () ;
+  [%expect {| released |}]

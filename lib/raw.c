@@ -1,28 +1,4 @@
-#include "janet.h"
-#include <caml/alloc.h>
-#include <caml/custom.h>
-#include <caml/fail.h>
-#include <caml/memory.h>
-#include <caml/mlvalues.h>
-#include <stdint.h>
-
-#define Janet_val(v) (*((Janet *)Data_custom_val(v)))
-
-static struct custom_operations janet_custom_ops = {
-    "janet",
-    custom_finalize_default,
-    custom_compare_default,
-    custom_hash_default,
-    custom_serialize_default,
-    custom_deserialize_default,
-    custom_compare_ext_default,
-    custom_fixed_length_default};
-
-static value alloc_janet(Janet j) {
-  value v = caml_alloc_custom(&janet_custom_ops, sizeof(Janet), 0, 1);
-  Janet_val(v) = j;
-  return v;
-}
+#include "stubs.h"
 
 CAMLprim value ocaml_janet_init(value unit) { return Val_int(janet_init()); }
 
@@ -39,11 +15,13 @@ CAMLprim value ocaml_janet_core_env(value unit) {
 CAMLprim value ocaml_janet_dostring(value env_value, value str_value,
                                     value source_value, value out_value) {
   CAMLparam4(env_value, str_value, source_value, out_value);
-  const char *str = String_val(str_value);
-  const char *source_path = String_val(source_value);
+  char *str = copy_ocaml_string(str_value);
+  char *source_path = copy_ocaml_string(source_value);
   JanetTable *env = janet_unwrap_table(Janet_val(env_value));
   Janet out = Janet_val(out_value);
   int res = janet_dostring(env, str, source_path, &out);
+  janet_free(str);
+  janet_free(source_path);
   Janet_val(out_value) = out;
   CAMLreturn(Val_int(res));
 }
@@ -78,15 +56,6 @@ CAMLprim value ocaml_janet_unwrap_number(value janet_value) {
   double d = janet_unwrap_number(Janet_val(janet_value));
   CAMLreturn(caml_copy_double(d));
 }
-
-// For immutable byte arrays possibly containing NUL bytes
-static value copy_janet_bytes(const uint8_t *bytes) {
-  int32_t len = janet_string_length(bytes);
-  return caml_alloc_initialized_string(len, (const char *)bytes);
-}
-
-#define OCAML_BYTES(v) ((const uint8_t *)String_val(v))
-#define OCAML_LENGTH(v) ((int32_t)caml_string_length(v))
 
 CAMLprim value ocaml_janet_stringv(value string_value) {
   CAMLparam1(string_value);
