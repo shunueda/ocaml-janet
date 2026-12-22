@@ -11,7 +11,7 @@ let dostring ~str ~source env =
       Ok (Value.Private.of_raw janet)
   | _ ->
       let open Eval_error in
-      let msg = Raw.unwrap_string janet in
+      let msg = janet |> Raw.to_string |> Raw.unwrap_string in
       if flag land Raw.do_error_parse <> 0 then Error (Parse msg)
       else if flag land Raw.do_error_compile <> 0 then Error (Compile msg)
       else if flag land Raw.do_error_runtime <> 0 then Error (Runtime msg)
