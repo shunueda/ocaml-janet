@@ -245,3 +245,14 @@ let%expect_test "array built from ocaml" =
   Janet.Array.push a (Number 1.) ;
   print_s [%sexp (Janet.Array.get a 0 : Janet.Value.t)] ;
   [%expect {| 1 |}]
+
+let%expect_test "tuple from janet" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  begin match Janet.Env.dostring_exn env ~str:"[1 2]" ~source:"a" |> Janet.Value.view with
+  | Tuple t ->
+      print_s [%sexp (Janet.Tuple.get t 1 : Janet.Value.t)]
+  | _ ->
+      failwith "unexpected"
+  end ;
+  [%expect {| 2 |}]
