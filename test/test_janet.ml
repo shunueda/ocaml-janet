@@ -313,3 +313,128 @@ let%expect_test "buffer to_string" =
   let@ vm = Janet.Vm.with_ in
   print_endline (Janet.Buffer.to_string (Janet.Buffer.of_string vm "hello")) ;
   [%expect {| hello |}]
+
+let%expect_test "array set" =
+  let@ vm = Janet.Vm.with_ in
+  let a = Janet.Array.of_list vm [Number 1.] in
+  Janet.Array.set a 2 (Number 3.) ;
+  print_s [%sexp (Janet.Array.to_list a : Janet.Value.t list)] ;
+  begin match Janet.Array.set a (-1) Nil with
+  | () ->
+      print_endline "no error"
+  | exception _ ->
+      print_endline "raised"
+  end ;
+  [%expect {|
+    (1 nil 3)
+    raised
+    |}]
+
+let%expect_test "array set error inside a callback" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  let a = Janet.Array.create vm in
+  Janet.Env.define env "bad-set"
+    (Janet.Closure.create vm (fun _ ->
+         match Janet.Array.set a (-1) Nil with
+         | () ->
+             String "no error"
+         | exception _ ->
+             String "caught" ) ) ;
+  let _ = Janet.Env.dostring_exn env ~str:"(print (bad-set))" ~source:"a" in
+  [%expect {| caught |}]
+
+let%expect_test "janet continues after a panic caught in a callback" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  let a = Janet.Array.create vm in
+  Janet.Env.define env "bad-set"
+    (Janet.Closure.create vm (fun _ ->
+         match Janet.Array.set a (-1) Nil with
+         | () ->
+             String "no error"
+         | exception _ ->
+             String "caught" ) ) ;
+  let _ =
+    Janet.Env.dostring_exn env
+      ~str:
+        "(defn h [] :tail-call-result) (defn g [] (bad-set) (h)) (pp (g)) (pp \
+         (+ 1 (length (bad-set))))"
+      ~source:"a"
+  in
+  [%expect {|
+    :tail-call-result
+    7
+    |}]
+
+let%expect_test "janet error handling inside a callback is unaffected" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  Janet.Env.define env "inner"
+    (Janet.Closure.create vm (fun _ ->
+         match
+           Janet.Env.dostring env ~str:"(error :inner-failure)" ~source:"b"
+         with
+         | Ok _ ->
+             String "no error"
+         | Error e ->
+             String (Sexp.to_string [%sexp (e : Janet.Eval_error.t)]) ) ) ;
+  let _ =
+    Janet.Env.dostring_exn env ~str:"(pp (protect (error :outer))) (pp (inner))"
+      ~source:"a"
+  in
+  [%expect
+    {|
+    (false :outer)
+    error: inner-failure
+      in thunk [b] on line 1, column 1
+    "(Runtime inner-failure)"
+    |}]
+
+let%expect_test "panic in a nested callback" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  let a = Janet.Array.create vm in
+  Janet.Env.define env "bad-set"
+    (Janet.Closure.create vm (fun _ ->
+         match Janet.Array.set a (-1) Nil with
+         | () ->
+             String "no error"
+         | exception _ ->
+             String "caught" ) ) ;
+  Janet.Env.define env "outer"
+    (Janet.Closure.create vm (fun _ ->
+         match Janet.Env.dostring env ~str:"(bad-set)" ~source:"b" with
+         | Ok v ->
+             String (Janet.Value.to_string v)
+         | Error _ ->
+             String "error" ) ) ;
+  let _ = Janet.Env.dostring_exn env ~str:"(print (outer))" ~source:"a" in
+  [%expect {| caught |}]
+
+let%expect_test "many panics with gc on both sides" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  let a = Janet.Array.create vm in
+  let errors = ref 0 in
+  Janet.Env.define env "bad-set"
+    (Janet.Closure.create vm (fun _ ->
+         ( match Janet.Array.set a (-1) Nil with
+         | () ->
+             ()
+         | exception _ ->
+             incr errors ) ;
+         Nil ) ) ;
+  for _ = 1 to 2000 do
+    ( match Janet.Array.set a (-1) Nil with
+    | () ->
+        ()
+    | exception _ ->
+        incr errors ) ;
+    let _ =
+      Janet.Env.dostring_exn env ~str:"(bad-set) (gccollect)" ~source:"a"
+    in
+    Gc.full_major ()
+  done ;
+  print_s [%sexp (!errors : int)] ;
+  [%expect {| 4000 |}]

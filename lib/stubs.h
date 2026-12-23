@@ -3,6 +3,7 @@
 
 #include "janet.h"
 #include <caml/alloc.h>
+#include <caml/callback.h>
 #include <caml/custom.h>
 #include <caml/fail.h>
 #include <caml/memory.h>
@@ -43,5 +44,37 @@ static inline char *copy_ocaml_string(value v) {
 
 #define OCAML_BYTES(v) ((const uint8_t *)String_val(v))
 #define OCAML_LENGTH(v) ((int32_t)caml_string_length(v))
+
+static inline void raise_janet_panic(Janet error) {
+  const value *exn = caml_named_value("ocaml_janet_panic");
+  if (exn == NULL) {
+    caml_failwith("Janet panic");
+  }
+  caml_raise_with_arg(*exn, alloc_janet(error));
+}
+
+static inline void protect_finish(JanetTryState *state, JanetSignal signal) {
+  janet_restore(state);
+  if (signal) {
+    raise_janet_panic(state->payload);
+  }
+}
+
+#define PROTECT(statement)                                                     \
+  do {                                                                         \
+    JanetTryState protect_state_;                                              \
+    JanetSignal protect_signal_ = janet_try(&protect_state_);                  \
+    if (!protect_signal_) {                                                    \
+      statement;                                                               \
+    }                                                                          \
+    protect_finish(&protect_state_, protect_signal_);                          \
+  } while (0)
+
+#define JANET_TRY(type, expr)                                                  \
+  ({                                                                           \
+    type janet_try_result_;                                                    \
+    PROTECT(janet_try_result_ = (expr));                                       \
+    janet_try_result_;                                                         \
+  })
 
 #endif

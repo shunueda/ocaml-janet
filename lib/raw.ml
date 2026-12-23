@@ -101,6 +101,10 @@ external describe : t -> t = "ocaml_janet_description"
 
 external pretty : t -> int -> int -> t -> t = "ocaml_janet_pretty"
 
+external put : t -> t -> t -> unit = "ocaml_janet_put"
+
+exception Panic of t
+
 (* Constants *)
 let do_error_runtime = 0x01
 

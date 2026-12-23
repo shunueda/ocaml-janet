@@ -23,3 +23,6 @@ let get t i =
 let length t = Raw.length (raw t)
 
 let to_list t = List.init (length t) ~f:(get t)
+
+let set t i data =
+  Raw.put (raw t) (Raw.wrap_number_safe (Float.of_int i)) (input data)
