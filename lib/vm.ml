@@ -11,6 +11,7 @@ let with_ f =
   running := true ;
   let _ = Raw.init () in
   Callback.register_exception "ocaml_janet_panic" (Panic "") ;
+  Raw.setdyn "err" (Raw.wrap_boolean false) ;
   Exn.protect
     ~f:(fun () -> Root.with_ f)
     ~finally:(fun () ->

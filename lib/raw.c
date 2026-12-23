@@ -273,3 +273,9 @@ CAMLprim value ocaml_janet_pretty(value buffer_value, value depth_value,
                                   Int_val(depth_value), Int_val(flags_value),
                                   Janet_val(x_value))))));
 }
+
+CAMLprim value ocaml_janet_setdyn(value name_value, value x_value) {
+  CAMLparam2(name_value, x_value);
+  PROTECT(janet_setdyn(String_val(name_value), Janet_val(x_value)));
+  CAMLreturn(Val_unit);
+}

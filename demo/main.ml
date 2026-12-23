@@ -9,8 +9,8 @@ let eval env line =
   match Janet.Env.dostring env ~str:line ~source:"repl" with
   | Ok value ->
       value |> Janet.Value.to_string_hum |> print_endline
-  | Error _ ->
-      ()
+  | Error (Parse message | Compile message | Runtime message) ->
+      print_endline ("error: " ^ message)
 
 let is_string_blank = Fn.compose String.is_empty String.strip
 

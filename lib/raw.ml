@@ -103,6 +103,8 @@ external pretty : t -> int -> int -> t -> t = "ocaml_janet_pretty"
 
 external put : t -> t -> t -> unit = "ocaml_janet_put"
 
+external setdyn : string -> t -> unit = "ocaml_janet_setdyn"
+
 (* Constants *)
 let do_error_runtime = 0x01
 

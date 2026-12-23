@@ -16,6 +16,5 @@ Errors are reported and the REPL keeps going:
 
   $ printf '(error "boom")\n(+ 1 1)\n' | ocaml-janet
   janet> error: boom
-    in thunk [repl] on line 1, column 1
   janet> 2
   janet> 
