@@ -52,8 +52,7 @@ let%expect_test "Non-string runtime error" =
   let env = Janet.Env.create vm in
   let value = Janet.Env.dostring env ~str:"(error 42)" ~source:"a" in
   print_s [%sexp (value : (_, Janet.Env.error) Result.t)] ;
-  [%expect
-    {| (Error (Runtime 42)) |}]
+  [%expect {| (Error (Runtime 42)) |}]
 
 let%expect_test "table" =
   let@ vm = Janet.Vm.with_ in
@@ -434,3 +433,12 @@ let%expect_test "many panics with gc on both sides" =
   done ;
   print_s [%sexp (!errors : int)] ;
   [%expect {| 4000 |}]
+
+let%expect_test "callback raises a janet error value" =
+  let@ vm = Janet.Vm.with_ in
+  let env = Janet.Env.create vm in
+  Janet.Env.define env "bad"
+    (Janet.Closure.create vm (fun _ ->
+         raise (Janet.Closure.Error (Keyword "bad-arg")) ) ) ;
+  let _ = Janet.Env.dostring_exn env ~str:"(pp (protect (bad)))" ~source:"a" in
+  [%expect {| (false :bad-arg) |}]
