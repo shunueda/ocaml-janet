@@ -28,6 +28,12 @@
     {
       checks.janet = package;
 
+      apps.demo = {
+        type = "app";
+        program = "${package}/bin/ocaml-janet-demo";
+        meta.description = "Janet REPL with a function written in OCaml";
+      };
+
       packages = {
         default = package;
         janet = package;

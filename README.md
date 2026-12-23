@@ -10,6 +10,12 @@ A small Janet REPL with function written in OCaml. Code lives in [`./demo`](./de
 $ dune exec ocaml-janet-demo
 ```
 
+... or, if you have [Nix](https://nixos.org/) with [flakes](https://wiki.nixos.org/wiki/Flakes) enabled:
+
+```console
+$ nix run github:shunueda/ocaml-janet#demo
+```
+
 ### Code
 
 <!-- `$ cat demo/main.ml` as ocaml -->
