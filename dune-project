@@ -13,6 +13,8 @@
    (>= 3.24))
   (core
    (>= v0.17))
+  (core_unix
+   (>= v0.17))
   (ppx_jane
    (>= v0.17))
   (ppx_expect :with-test)
