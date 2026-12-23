@@ -7,10 +7,14 @@ CAMLprim value ocaml_janet_deinit(value unit) {
   return Val_unit;
 }
 
-CAMLprim value ocaml_janet_core_env(value unit) {
-  CAMLparam1(unit);
+CAMLprim value ocaml_janet_core_env(value replacements_value) {
+  CAMLparam1(replacements_value);
+  JanetTable *replacements =
+      Is_some(replacements_value)
+          ? janet_unwrap_table(Janet_val(Some_val(replacements_value)))
+          : NULL;
   CAMLreturn(alloc_janet(
-      janet_wrap_table(JANET_TRY(JanetTable *, janet_core_env(NULL)))));
+      janet_wrap_table(JANET_TRY(JanetTable *, janet_core_env(replacements)))));
 }
 
 CAMLprim value ocaml_janet_dostring(value env_value, value str_value,
@@ -22,6 +26,23 @@ CAMLprim value ocaml_janet_dostring(value env_value, value str_value,
   Janet out = Janet_val(out_value);
   int res = JANET_TRY(int, janet_dostring(env, str, source_path, &out));
   janet_free(str);
+  janet_free(source_path);
+  Janet_val(out_value) = out;
+  CAMLreturn(Val_int(res));
+}
+
+CAMLprim value ocaml_janet_dobytes(value env_value, value bytes_value,
+                                   value len_value, value source_value,
+                                   value out_value) {
+  CAMLparam5(env_value, bytes_value, len_value, source_value, out_value);
+  int32_t len = Int_val(len_value);
+  uint8_t *bytes = janet_malloc(len);
+  memcpy(bytes, OCAML_BYTES(bytes_value), len);
+  char *source_path = copy_ocaml_string_option(source_value);
+  JanetTable *env = janet_unwrap_table(Janet_val(env_value));
+  Janet out = Janet_val(out_value);
+  int res = JANET_TRY(int, janet_dobytes(env, bytes, len, source_path, &out));
+  janet_free(bytes);
   janet_free(source_path);
   Janet_val(out_value) = out;
   CAMLreturn(Val_int(res));
@@ -61,11 +82,10 @@ CAMLprim value ocaml_janet_unwrap_number(value janet_value) {
       JANET_TRY(double, janet_unwrap_number(Janet_val(janet_value)))));
 }
 
-CAMLprim value ocaml_janet_stringv(value string_value) {
-  CAMLparam1(string_value);
-  CAMLreturn(
-      alloc_janet(JANET_TRY(Janet, janet_stringv(OCAML_BYTES(string_value),
-                                                 OCAML_LENGTH(string_value)))));
+CAMLprim value ocaml_janet_stringv(value str_value, value len_value) {
+  CAMLparam2(str_value, len_value);
+  CAMLreturn(alloc_janet(JANET_TRY(
+      Janet, janet_stringv(OCAML_BYTES(str_value), Int_val(len_value)))));
 }
 
 CAMLprim value ocaml_janet_unwrap_string(value janet_value) {
@@ -74,11 +94,10 @@ CAMLprim value ocaml_janet_unwrap_string(value janet_value) {
       JANET_TRY(JanetString, janet_unwrap_string(Janet_val(janet_value)))));
 }
 
-CAMLprim value ocaml_janet_symbolv(value string_value) {
-  CAMLparam1(string_value);
-  CAMLreturn(
-      alloc_janet(JANET_TRY(Janet, janet_symbolv(OCAML_BYTES(string_value),
-                                                 OCAML_LENGTH(string_value)))));
+CAMLprim value ocaml_janet_symbolv(value str_value, value len_value) {
+  CAMLparam2(str_value, len_value);
+  CAMLreturn(alloc_janet(JANET_TRY(
+      Janet, janet_symbolv(OCAML_BYTES(str_value), Int_val(len_value)))));
 }
 
 CAMLprim value ocaml_janet_unwrap_symbol(value janet_value) {
@@ -87,11 +106,10 @@ CAMLprim value ocaml_janet_unwrap_symbol(value janet_value) {
       JANET_TRY(JanetSymbol, janet_unwrap_symbol(Janet_val(janet_value)))));
 }
 
-CAMLprim value ocaml_janet_keywordv(value string_value) {
-  CAMLparam1(string_value);
-  CAMLreturn(alloc_janet(
-      JANET_TRY(Janet, janet_keywordv(OCAML_BYTES(string_value),
-                                      OCAML_LENGTH(string_value)))));
+CAMLprim value ocaml_janet_keywordv(value str_value, value len_value) {
+  CAMLparam2(str_value, len_value);
+  CAMLreturn(alloc_janet(JANET_TRY(
+      Janet, janet_keywordv(OCAML_BYTES(str_value), Int_val(len_value)))));
 }
 
 CAMLprim value ocaml_janet_unwrap_keyword(value janet_value) {
@@ -245,11 +263,12 @@ CAMLprim value ocaml_janet_buffer(value capacity_value) {
 }
 
 CAMLprim value ocaml_janet_buffer_push_bytes(value buffer_value,
-                                             value string_value) {
-  CAMLparam2(buffer_value, string_value);
+                                             value string_value,
+                                             value len_value) {
+  CAMLparam3(buffer_value, string_value, len_value);
   PROTECT(janet_buffer_push_bytes(janet_unwrap_buffer(Janet_val(buffer_value)),
                                   OCAML_BYTES(string_value),
-                                  OCAML_LENGTH(string_value)));
+                                  Int_val(len_value)));
   CAMLreturn(Val_unit);
 }
 

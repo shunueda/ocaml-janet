@@ -32,10 +32,13 @@ external init : unit -> int = "ocaml_janet_init"
 
 external deinit : unit -> unit = "ocaml_janet_deinit"
 
-external core_env : unit -> t = "ocaml_janet_core_env"
+external core_env : t option -> t = "ocaml_janet_core_env"
 
 external dostring : t -> string -> string option -> t -> int
   = "ocaml_janet_dostring"
+
+external dobytes : t -> string -> int -> string option -> t -> int
+  = "ocaml_janet_dobytes"
 
 external type_ : t -> kind = "ocaml_janet_type"
 
@@ -49,15 +52,15 @@ external wrap_number_safe : float -> t = "ocaml_janet_wrap_number_safe"
 
 external unwrap_number : t -> float = "ocaml_janet_unwrap_number"
 
-external stringv : string -> t = "ocaml_janet_stringv"
+external stringv : string -> int -> t = "ocaml_janet_stringv"
 
 external unwrap_string : t -> string = "ocaml_janet_unwrap_string"
 
-external symbolv : string -> t = "ocaml_janet_symbolv"
+external symbolv : string -> int -> t = "ocaml_janet_symbolv"
 
 external unwrap_symbol : t -> string = "ocaml_janet_unwrap_symbol"
 
-external keywordv : string -> t = "ocaml_janet_keywordv"
+external keywordv : string -> int -> t = "ocaml_janet_keywordv"
 
 external unwrap_keyword : t -> string = "ocaml_janet_unwrap_keyword"
 
@@ -93,7 +96,7 @@ external table_to_struct : t -> t = "ocaml_janet_table_to_struct"
 
 external buffer : int -> t = "ocaml_janet_buffer"
 
-external buffer_push_bytes : t -> string -> unit
+external buffer_push_bytes : t -> string -> int -> unit
   = "ocaml_janet_buffer_push_bytes"
 
 external to_string : t -> t = "ocaml_janet_to_string"

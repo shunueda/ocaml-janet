@@ -104,11 +104,11 @@ let wrap (v : data) =
   | Boolean b ->
       of_raw (Raw.wrap_boolean b)
   | String s ->
-      of_raw (Raw.stringv s)
+      of_raw (Raw.stringv s (String.length s))
   | Symbol s ->
-      of_raw (Raw.symbolv s)
+      of_raw (Raw.symbolv s (String.length s))
   | Keyword s ->
-      of_raw (Raw.keywordv s)
+      of_raw (Raw.keywordv s (String.length s))
   | Fiber h
   | Array h
   | Tuple h

@@ -2,7 +2,15 @@
 
 High-level OCaml bindings to [Janet](https://janet-lang.org/) C API.
 
-# Demo
+## Demo
+
+A small Janet REPL with function written in OCaml. Code lives in [`./demo`](./demo). Try it with:
+
+```console
+$ dune exec ocaml-janet-demo
+```
+
+### Code
 
 <!-- `$ cat demo/main.ml` as ocaml -->
 
@@ -10,8 +18,6 @@ High-level OCaml bindings to [Janet](https://janet-lang.org/) C API.
 (* A Janet REPL with a function written in OCaml *)
 
 open! Core
-
-let prompt () = printf "janet> %!"
 
 let eval env line =
   print_endline
@@ -36,6 +42,7 @@ let () =
          | _ ->
              raise (Janet.Closure.Error (String "expected a string")) ) ) ;
   (* Read and evaluate one line at a time *)
+  let prompt () = printf "janet> %!" in
   prompt () ;
   In_channel.iter_lines In_channel.stdin ~f:(fun line ->
       if not (line |> String.strip |> String.is_empty) then eval env line ;
@@ -43,6 +50,8 @@ let () =
   print_endline ""
 ```
 
+
+### Output
 
 <!-- `$ sed -e '/^  janet> $/d' -e 's/^  janet> /  /' demo/demo.t` as cram -->
 

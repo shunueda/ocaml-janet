@@ -47,7 +47,6 @@ static inline char *copy_ocaml_string_option(value v) {
 }
 
 #define OCAML_BYTES(v) ((const uint8_t *)String_val(v))
-#define OCAML_LENGTH(v) ((int32_t)caml_string_length(v))
 
 static inline void raise_janet_panic(Janet error) {
   const value *exn = caml_named_value("ocaml_janet_panic");

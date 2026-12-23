@@ -14,5 +14,7 @@ let create ~vm:_ f =
       | exception Error data ->
           Result.Error (Value.Private.wrap data |> Value.Private.to_raw)
       | exception exn ->
-          Result.Error (Raw.stringv (Exn.to_string exn)) )
+          Result.Error
+            (let s = Exn.to_string exn in
+             Raw.stringv s (String.length s) ) )
   |> Value.Private.of_raw |> Value.view

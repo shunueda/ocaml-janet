@@ -22,6 +22,11 @@ let%expect_test "dostring reports each kind of error" =
     (Error (Runtime 42))
     |}]
 
+let%expect_test "dostring reads past NUL bytes" =
+  let@ _, env = with_env in
+  print_value (eval env "(length \"a\000b\")") ;
+  [%expect {| 3 |}]
+
 let%expect_test "dostring_exn raises the error" =
   let@ _, env = with_env in
   print_raises (fun () -> eval env "(error :boom)") ;

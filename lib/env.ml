@@ -8,7 +8,8 @@ type error = Parse of string | Compile of string | Runtime of string
 let dostring env ?source str =
   let janet = Raw.wrap_nil () in
   let e = Value.Private.of_table env |> Value.Private.to_raw in
-  let flag = Raw.dostring e str source janet in
+  (* OCaml string may contain NUL byte, so safer to use API with explicit length *)
+  let flag = Raw.dobytes e str (String.length str) source janet in
   match flag with
   | 0 ->
       Ok (Value.Private.of_raw janet)
@@ -28,7 +29,7 @@ let dostring_exn env ?source str =
 
 let create ~vm:_ =
   let env =
-    match Raw.core_env () |> Value.Private.of_raw |> Value.view with
+    match Raw.core_env None |> Value.Private.of_raw |> Value.view with
     | Table t ->
         t
     | _ ->
@@ -43,7 +44,10 @@ let create ~vm:_ =
 let lookup env name =
   let out = Raw.wrap_nil () in
   match
-    Raw.resolve Value.Private.(of_table env |> to_raw) (Raw.symbolv name) out
+    Raw.resolve
+      Value.Private.(of_table env |> to_raw)
+      (Raw.symbolv name (String.length name))
+      out
   with
   | Binding_none ->
       None

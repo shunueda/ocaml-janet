@@ -2,8 +2,6 @@
 
 open! Core
 
-let prompt () = printf "janet> %!"
-
 let eval env line =
   print_endline
     (* Janet errors come back to OCaml as a [Result] *)
@@ -27,6 +25,7 @@ let () =
          | _ ->
              raise (Janet.Closure.Error (String "expected a string")) ) ) ;
   (* Read and evaluate one line at a time *)
+  let prompt () = printf "janet> %!" in
   prompt () ;
   In_channel.iter_lines In_channel.stdin ~f:(fun line ->
       if not (line |> String.strip |> String.is_empty) then eval env line ;
