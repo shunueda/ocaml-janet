@@ -4,7 +4,7 @@ let ( let@ ) f k = f k
 
 let with_env f = Janet.Vm.with_ (fun vm -> f (vm, Janet.Env.create ~vm))
 
-let eval env str = Janet.Env.dostring_exn env ~source:"test" str
+let eval env str = Janet.Env.dostring_exn env str
 
 let print_value value = print_s [%sexp (value : Janet.Value.t)]
 

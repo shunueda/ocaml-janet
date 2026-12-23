@@ -42,6 +42,10 @@ static inline char *copy_ocaml_string(value v) {
   return s;
 }
 
+static inline char *copy_ocaml_string_option(value v) {
+  return Is_some(v) ? copy_ocaml_string(Some_val(v)) : NULL;
+}
+
 #define OCAML_BYTES(v) ((const uint8_t *)String_val(v))
 #define OCAML_LENGTH(v) ((int32_t)caml_string_length(v))
 

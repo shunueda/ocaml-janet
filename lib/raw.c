@@ -17,7 +17,7 @@ CAMLprim value ocaml_janet_dostring(value env_value, value str_value,
                                     value source_value, value out_value) {
   CAMLparam4(env_value, str_value, source_value, out_value);
   char *str = copy_ocaml_string(str_value);
-  char *source_path = copy_ocaml_string(source_value);
+  char *source_path = copy_ocaml_string_option(source_value);
   JanetTable *env = janet_unwrap_table(Janet_val(env_value));
   Janet out = Janet_val(out_value);
   int res = JANET_TRY(int, janet_dostring(env, str, source_path, &out));

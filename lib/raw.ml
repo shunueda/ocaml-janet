@@ -34,7 +34,8 @@ external deinit : unit -> unit = "ocaml_janet_deinit"
 
 external core_env : unit -> t = "ocaml_janet_core_env"
 
-external dostring : t -> string -> string -> t -> int = "ocaml_janet_dostring"
+external dostring : t -> string -> string option -> t -> int
+  = "ocaml_janet_dostring"
 
 external type_ : t -> kind = "ocaml_janet_type"
 

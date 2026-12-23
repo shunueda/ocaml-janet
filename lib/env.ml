@@ -5,7 +5,7 @@ type t = Value.table
 type error = Parse of string | Compile of string | Runtime of string
 [@@deriving sexp_of]
 
-let dostring env ~source str =
+let dostring env ?source str =
   let janet = Raw.wrap_nil () in
   let e = Value.Private.of_table env |> Value.Private.to_raw in
   let flag = Raw.dostring e str source janet in
@@ -19,8 +19,8 @@ let dostring env ~source str =
       else if flag land Raw.do_error_runtime <> 0 then Error (Runtime msg)
       else failwith "Unknown error. There was something seriously wrong."
 
-let dostring_exn env ~source str =
-  match dostring env ~source str with
+let dostring_exn env ?source str =
+  match dostring env ?source str with
   | Ok v ->
       v
   | Error e ->
@@ -34,7 +34,7 @@ let create ~vm:_ =
     | _ ->
         raise_s [%message "Janet core env is not a table"]
   in
-  match dostring_exn env ~source:"main" "(make-env)" |> Value.view with
+  match dostring_exn env "(make-env)" |> Value.view with
   | Table t ->
       t
   | _ ->
