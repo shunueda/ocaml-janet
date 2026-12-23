@@ -50,7 +50,15 @@ static inline void raise_janet_panic(Janet error) {
   if (exn == NULL) {
     caml_failwith("Janet panic");
   }
-  caml_raise_with_arg(*exn, alloc_janet(error));
+  JanetString message;
+  JanetTryState state;
+  if (!janet_try(&state)) {
+    message = janet_to_string(error);
+  } else {
+    message = janet_cstring("<unprintable Janet error>");
+  }
+  janet_restore(&state);
+  caml_raise_with_arg(*exn, copy_janet_bytes(message));
 }
 
 static inline void protect_finish(JanetTryState *state, JanetSignal signal) {

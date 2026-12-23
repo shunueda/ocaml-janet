@@ -2,6 +2,9 @@ open! Core
 
 type t = Value.table
 
+type error = Parse of string | Compile of string | Runtime of string
+[@@deriving sexp_of]
+
 let dostring ~str ~source env =
   let janet = Raw.wrap_nil () in
   let e = Value.Private.of_table env |> Value.Private.to_raw in
@@ -10,7 +13,6 @@ let dostring ~str ~source env =
   | 0 ->
       Ok (Value.Private.of_raw janet)
   | _ ->
-      let open Eval_error in
       let msg = janet |> Raw.to_string |> Raw.unwrap_string in
       if flag land Raw.do_error_parse <> 0 then Error (Parse msg)
       else if flag land Raw.do_error_compile <> 0 then Error (Compile msg)
@@ -22,7 +24,7 @@ let dostring_exn ~str ~source env =
   | Ok v ->
       v
   | Error e ->
-      e |> Eval_error.to_error |> Error.raise
+      raise_s [%sexp (e : error)]
 
 let create vm =
   let env =

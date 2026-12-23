@@ -38,7 +38,7 @@ let%expect_test "Error" =
   let@ vm = Janet.Vm.with_ in
   let env = Janet.Env.create vm in
   let value = Janet.Env.dostring env ~str:"(+ 1 " ~source:"a" in
-  print_s [%sexp (value : (_, Janet.Eval_error.t) Result.t)] ;
+  print_s [%sexp (value : (_, Janet.Env.error) Result.t)] ;
   [%expect
     {|
     a:1:5: parse error: unexpected end of source, ( opened at line 1, column 1
@@ -52,7 +52,7 @@ let%expect_test "Non-string runtime error" =
   let@ vm = Janet.Vm.with_ in
   let env = Janet.Env.create vm in
   let value = Janet.Env.dostring env ~str:"(error 42)" ~source:"a" in
-  print_s [%sexp (value : (_, Janet.Eval_error.t) Result.t)] ;
+  print_s [%sexp (value : (_, Janet.Env.error) Result.t)] ;
   [%expect
     {|
     error: 42
@@ -322,12 +322,13 @@ let%expect_test "array set" =
   begin match Janet.Array.set a (-1) Nil with
   | () ->
       print_endline "no error"
-  | exception _ ->
-      print_endline "raised"
+  | exception exn ->
+      print_s [%sexp (exn : exn)]
   end ;
-  [%expect {|
+  [%expect
+    {|
     (1 nil 3)
-    raised
+    ("Janet__Vm.Panic(\"expected integer key for array in range [0, 2147483646), got -1\")")
     |}]
 
 let%expect_test "array set error inside a callback" =
@@ -378,7 +379,7 @@ let%expect_test "janet error handling inside a callback is unaffected" =
          | Ok _ ->
              String "no error"
          | Error e ->
-             String (Sexp.to_string [%sexp (e : Janet.Eval_error.t)]) ) ) ;
+             String (Sexp.to_string [%sexp (e : Janet.Env.error)]) ) ) ;
   let _ =
     Janet.Env.dostring_exn env ~str:"(pp (protect (error :outer))) (pp (inner))"
       ~source:"a"

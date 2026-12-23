@@ -2,10 +2,12 @@ open! Core
 
 type t
 
+type error = Parse of string | Compile of string | Runtime of string
+[@@deriving sexp_of]
+
 val create : Vm.t -> t
 
-val dostring :
-  str:string -> source:string -> t -> (Value.t, Eval_error.t) Result.t
+val dostring : str:string -> source:string -> t -> (Value.t, error) Result.t
 
 val dostring_exn : str:string -> source:string -> t -> Value.t
 
