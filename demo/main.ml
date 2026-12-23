@@ -1,29 +1,34 @@
-(* DEMO *)
-open! Core
+(* A Janet REPL with a function written in OCaml *)
 
-let ( let@ ) f k = f k
+open! Core
 
 let prompt () = printf "janet> %!"
 
 let eval env line =
-  match Janet.Env.dostring env ~source:"repl" line with
-  | Ok value ->
-      value |> Janet.Value.to_string_hum |> print_endline
-  | Error (Parse message | Compile message | Runtime message) ->
-      print_endline ("error: " ^ message)
-
-let is_string_blank = Fn.compose String.is_empty String.strip
-
-let register_ocaml_functions env vm =
-  Janet.Env.define env "ocaml/version"
-    (Janet.Closure.create ~vm (fun _ -> String Sys.ocaml_version))
+  print_endline
+    (* Janet errors come back to OCaml as a [Result] *)
+    ( match Janet.Env.dostring env ~source:"repl" line with
+    | Ok value ->
+        Janet.Value.to_string_hum value
+    | Error (Parse msg | Compile msg | Runtime msg) ->
+        "error: " ^ msg )
 
 let () =
-  let@ vm = Janet.Vm.with_ in
+  (* Initialize VM and environment *)
+  Janet.Vm.with_
+  @@ fun vm ->
   let env = Janet.Env.create ~vm in
-  register_ocaml_functions env vm ;
+  (* Expose an OCaml function to Janet *)
+  Janet.Env.define env "ocaml/upcase"
+    (Janet.Closure.create ~vm (fun args ->
+         match List.map args ~f:Janet.Value.view with
+         | [String s] ->
+             String (String.uppercase s)
+         | _ ->
+             raise (Janet.Closure.Error (String "expected a string")) ) ) ;
+  (* Read and evaluate one line at a time *)
   prompt () ;
   In_channel.iter_lines In_channel.stdin ~f:(fun line ->
-      if line |> is_string_blank |> not then eval env line ;
+      if not (line |> String.strip |> String.is_empty) then eval env line ;
       prompt () ) ;
   print_endline ""

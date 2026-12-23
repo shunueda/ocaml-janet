@@ -5,6 +5,7 @@
       clang-format.enable = true;
       flake-edit.enable = true;
       keep-sorted.enable = true;
+      mdsh.enable = true;
       nixfmt = {
         enable = true;
         strict = true;

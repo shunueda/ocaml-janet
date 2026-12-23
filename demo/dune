@@ -1,6 +1,7 @@
 (executable
  (name main)
- (public_name ocaml-janet)
- (libraries janet core)
- (preprocess
-  (pps ppx_jane)))
+ (public_name ocaml-janet-demo)
+ (libraries janet core))
+
+(cram
+ (deps %{bin:ocaml-janet-demo}))
