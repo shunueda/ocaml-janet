@@ -2,7 +2,7 @@ open! Core
 
 exception Error of Value.data
 
-let create (_ : Vm.t) f =
+let create ~vm:_ f =
   Trampoline.closure (fun args ->
       match
         args |> Core.Array.to_list

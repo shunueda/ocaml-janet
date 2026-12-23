@@ -11,7 +11,7 @@ let%expect_test "dostring reports each kind of error" =
   List.iter ["(+ 1"; "(no-such-function)"; "(error 42)"] ~f:(fun str ->
       print_s
         [%sexp
-          ( Janet.Env.dostring env ~str ~source:"test"
+          ( Janet.Env.dostring env ~source:"test" str
             : (Janet.Value.t, Janet.Env.error) Result.t )] ) ;
   [%expect
     {|
@@ -31,7 +31,7 @@ let%expect_test "envs are isolated" =
   let@ vm, env = with_env in
   let _ = eval env "(def x 1)" in
   print_s
-    [%sexp (Janet.Env.lookup (Janet.Env.create vm) "x" : Janet.Value.t option)] ;
+    [%sexp (Janet.Env.lookup (Janet.Env.create ~vm) "x" : Janet.Value.t option)] ;
   [%expect {| () |}]
 
 let%expect_test "lookup" =
@@ -47,7 +47,7 @@ let%expect_test "lookup" =
 
 let%expect_test "define" =
   let@ _, env = with_env in
-  Janet.Env.define ~doc:"one" env "x" (Number 1.) ;
+  Janet.Env.define env ~doc:"one" "x" (Number 1.) ;
   print_endline
     (Janet.Value.to_string_hum
        (eval env "[(+ x 1) (get-in (curenv) ['x :doc])]") ) ;

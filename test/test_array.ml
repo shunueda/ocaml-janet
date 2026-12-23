@@ -3,7 +3,7 @@ open! Import
 
 let%expect_test "push, get, length" =
   let@ vm = Janet.Vm.with_ in
-  let array = Janet.Array.create vm in
+  let array = Janet.Array.create ~vm () in
   Janet.Array.push array (Number 1.) ;
   print_s [%sexp (Janet.Array.length array : int)] ;
   print_s
@@ -16,7 +16,7 @@ let%expect_test "push, get, length" =
 
 let%expect_test "set" =
   let@ vm = Janet.Vm.with_ in
-  let array = Janet.Array.of_list vm [Number 1.; Number 2.] in
+  let array = Janet.Array.of_list ~vm [Number 1.; Number 2.] in
   Janet.Array.set array 3 (Number 4.) ;
   print_s [%sexp (Janet.Array.to_list array : Janet.Value.t list)] ;
   print_raises (fun () -> Janet.Array.set array (-1) Nil) ;

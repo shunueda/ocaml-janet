@@ -1,8 +1,8 @@
 type t = Value.array
 
-val create : ?capacity:int -> Vm.t -> t
+val create : ?capacity:int -> vm:Vm.t -> unit -> t
 
-val of_list : Vm.t -> Value.data list -> t
+val of_list : vm:Vm.t -> Value.data list -> t
 
 val push : t -> Value.data -> unit
 

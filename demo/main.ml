@@ -6,7 +6,7 @@ let ( let@ ) f k = f k
 let prompt () = printf "janet> %!"
 
 let eval env line =
-  match Janet.Env.dostring env ~str:line ~source:"repl" with
+  match Janet.Env.dostring env ~source:"repl" line with
   | Ok value ->
       value |> Janet.Value.to_string_hum |> print_endline
   | Error (Parse message | Compile message | Runtime message) ->
@@ -16,11 +16,11 @@ let is_string_blank = Fn.compose String.is_empty String.strip
 
 let register_ocaml_functions env vm =
   Janet.Env.define env "ocaml/version"
-    (Janet.Closure.create vm (fun _ -> String Sys.ocaml_version))
+    (Janet.Closure.create ~vm (fun _ -> String Sys.ocaml_version))
 
 let () =
   let@ vm = Janet.Vm.with_ in
-  let env = Janet.Env.create vm in
+  let env = Janet.Env.create ~vm in
   register_ocaml_functions env vm ;
   prompt () ;
   In_channel.iter_lines In_channel.stdin ~f:(fun line ->

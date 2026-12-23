@@ -4,7 +4,7 @@ type t = Value.buffer
 
 let raw t = Value.Private.of_buffer t |> Value.Private.to_raw
 
-let of_string _ s =
+let of_string ~vm:_ s =
   let buffer = Raw.buffer (String.length s) in
   Raw.buffer_push_bytes buffer s ;
   buffer |> Value.Private.of_raw |> Value.Private.to_buffer

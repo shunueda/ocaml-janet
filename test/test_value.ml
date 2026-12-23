@@ -80,7 +80,7 @@ let%test_unit "string, symbol and keyword bytes round-trip" =
       List.iter
         Janet.Value.[String s; Symbol s; Keyword s]
         ~f:(fun data ->
-          let tuple = Janet.Tuple.of_list vm [data] in
+          let tuple = Janet.Tuple.of_list ~vm [data] in
           [%test_result: string]
             (kind (Janet.Value.view (Janet.Tuple.get tuple 0)))
             ~expect:(kind data) ) )

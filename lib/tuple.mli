@@ -1,6 +1,6 @@
 type t = Value.tuple
 
-val of_list : Vm.t -> Value.data list -> t
+val of_list : vm:Vm.t -> Value.data list -> t
 
 val get : t -> int -> Value.t
 

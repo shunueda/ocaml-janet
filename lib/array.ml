@@ -6,13 +6,13 @@ let raw t = Value.Private.of_array t |> Value.Private.to_raw
 
 let input data = Value.Private.wrap data |> Value.Private.to_raw
 
-let create ?(capacity = 0) _ =
+let create ?(capacity = 0) ~vm:_ () =
   Raw.array capacity |> Value.Private.of_raw |> Value.Private.to_array
 
 let push t data = Raw.array_push (raw t) (input data)
 
-let of_list vm items =
-  let t = create ~capacity:(List.length items) vm in
+let of_list ~vm items =
+  let t = create ~capacity:(List.length items) ~vm () in
   List.iter items ~f:(push t) ;
   t
 

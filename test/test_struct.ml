@@ -3,7 +3,7 @@ open! Import
 
 let%expect_test "struct" =
   let@ vm = Janet.Vm.with_ in
-  let st = Janet.Struct.of_alist vm [(Keyword "a", Number 1.)] in
+  let st = Janet.Struct.of_alist ~vm [(Keyword "a", Number 1.)] in
   print_s
     [%sexp
       ( List.map

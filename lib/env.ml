@@ -5,7 +5,7 @@ type t = Value.table
 type error = Parse of string | Compile of string | Runtime of string
 [@@deriving sexp_of]
 
-let dostring ~str ~source env =
+let dostring env ~source str =
   let janet = Raw.wrap_nil () in
   let e = Value.Private.of_table env |> Value.Private.to_raw in
   let flag = Raw.dostring e str source janet in
@@ -19,14 +19,14 @@ let dostring ~str ~source env =
       else if flag land Raw.do_error_runtime <> 0 then Error (Runtime msg)
       else failwith "Unknown error. There was something seriously wrong."
 
-let dostring_exn ~str ~source env =
-  match dostring ~str ~source env with
+let dostring_exn env ~source str =
+  match dostring env ~source str with
   | Ok v ->
       v
   | Error e ->
       raise_s [%sexp (e : error)]
 
-let create vm =
+let create ~vm:_ =
   let env =
     match Raw.core_env () |> Value.Private.of_raw |> Value.view with
     | Table t ->
@@ -34,7 +34,7 @@ let create vm =
     | _ ->
         raise_s [%message "Janet core env is not a table"]
   in
-  match dostring_exn ~str:"(make-env)" ~source:"main" env |> Value.view with
+  match dostring_exn env ~source:"main" "(make-env)" |> Value.view with
   | Table t ->
       t
   | _ ->
@@ -52,5 +52,5 @@ let lookup env name =
   | Binding_def | Binding_macro | Binding_dynamic_def | Binding_dynamic_macro ->
       Some (Value.Private.of_raw out)
 
-let define ?doc env name v =
+let define env ?doc name v =
   Value.Private.(Raw.def (of_table env |> to_raw) name (wrap v |> to_raw) doc)
