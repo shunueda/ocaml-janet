@@ -1,7 +1,9 @@
 (executable
  (name main)
  (public_name ocaml-janet-demo)
+ (package janet-demo)
  (libraries janet core))
 
 (cram
+ (package janet-demo)
  (deps %{bin:ocaml-janet-demo}))

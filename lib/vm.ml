@@ -1,8 +1,4 @@
-(* [Core] shadows [Thread] with its deprecated module. This is the only use of
-   [Thread] and we don't need core_unix (yet?) *)
-let current_thread () = Thread.id (Thread.self ())
-
-open! Core
+open! Base
 
 type state = Idle | Running | Closed
 
@@ -15,6 +11,8 @@ type t =
 
 exception Panic of string
 
+let current_thread () = Thread.id (Thread.self ())
+
 let restoring_loaded f =
   let prev = Raw.vm_alloc () in
   Raw.vm_save prev ;
@@ -24,7 +22,7 @@ let create () =
   restoring_loaded (fun () ->
       let _ = Raw.init () in
       let slot = Raw.vm_alloc () in
-      Callback.register_exception "ocaml_janet_panic" (Panic "") ;
+      Stdlib.Callback.register_exception "ocaml_janet_panic" (Panic "") ;
       Raw.setdyn "err" (Raw.wrap_boolean false) ;
       let vm =
         { root= Root.create ()

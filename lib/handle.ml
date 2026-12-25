@@ -1,4 +1,4 @@
-open! Core
+open! Base
 
 type 'kind t = {raw: Raw.t; vm: Vm.t; id: int}
 
@@ -7,8 +7,7 @@ let create ~vm fn =
   let raw = fn () in
   let id = Root.register (Vm.Private.root vm) raw in
   let t = {raw; vm; id} in
-  Gc.Expert.add_finalizer_exn t (fun t ->
-      Root.release (Vm.Private.root t.vm) t.id ) ;
+  Stdlib.Gc.finalise (fun t -> Root.release (Vm.Private.root t.vm) t.id) t ;
   t
 
 let derive t raw = create ~vm:t.vm (fun () -> raw)

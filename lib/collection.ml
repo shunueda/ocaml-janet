@@ -1,4 +1,4 @@
-open! Core
+open! Base
 
 let length t = Raw.length (Handle.raw_exn t)
 

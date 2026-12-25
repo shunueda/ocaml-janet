@@ -13,9 +13,9 @@
 (library
  (name janet)
  (public_name janet)
- (libraries core threads)
+ (libraries base threads)
  (preprocess
-  (pps ppx_jane))
+  (pps ppx_sexp_conv ppx_sexp_message ppx_sexp_value))
  (foreign_stubs
   (language c)
   (names :standard)

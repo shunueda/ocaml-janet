@@ -1,4 +1,4 @@
-open! Core
+open! Base
 
 type t = {table: Raw.t; mutable next_id: int; mutable pending: int list}
 

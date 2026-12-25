@@ -11,11 +11,26 @@
    (>= 5.1))
   (dune
    (>= 3.24))
-  (core
+  (base
    (>= v0.17))
   base-threads
-  (ppx_jane
+  (ppx_sexp_conv
    (>= v0.17))
+  (ppx_sexp_message
+   (>= v0.17))
+  (ppx_sexp_value
+   (>= v0.17))
+  (core :with-test)
   (expect_test_helpers_core :with-test)
+  (ppx_assert :with-test)
+  (ppx_compare :with-test)
   (ppx_expect :with-test)
   (ppx_inline_test :with-test)))
+
+(package
+ (name janet-demo)
+ (depends
+  (janet
+   (= :version))
+  (core
+   (>= v0.17))))
