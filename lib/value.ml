@@ -1,26 +1,26 @@
 open! Core
 
-type t = {raw: Raw.t; vm: Vm.t; id: int}
+type t = [`Value] Handle.t
 
-type fiber = t
+type fiber = [`Fiber] Handle.t
 
-type array = t
+type array = [`Array] Handle.t
 
-type tuple = t
+type tuple = [`Tuple] Handle.t
 
-type table = t
+type table = [`Table] Handle.t
 
-type struct_ = t
+type struct_ = [`Struct] Handle.t
 
-type buffer = t
+type buffer = [`Buffer] Handle.t
 
-type function_ = t
+type function_ = [`Function] Handle.t
 
-type cfunction = t
+type cfunction = [`Cfunction] Handle.t
 
-type abstract = t
+type abstract = [`Abstract] Handle.t
 
-type pointer = t
+type pointer = [`Pointer] Handle.t
 
 type data =
   | Number of float
@@ -40,28 +40,17 @@ type data =
   | Abstract of abstract
   | Pointer of pointer
 
-let of_raw ~vm raw =
-  let id = Root.register (Vm.Private.root vm) raw in
-  let t = {raw; vm; id} in
-  Gc.Expert.add_finalizer_exn t (fun t ->
-      Root.release (Vm.Private.root t.vm) t.id ) ;
-  t
-
-let to_raw t =
-  if not (Vm.Private.is_alive t.vm) then invalid_arg "stale Janet value" ;
-  Root.drain (Vm.Private.root t.vm) ;
-  t.raw
-
-let to_string t = Raw.to_string (to_raw t) |> Raw.unwrap_string
+let to_string t = Raw.to_string (Handle.raw_exn t) |> Raw.unwrap_string
 
 let to_string_hum t =
-  Raw.pretty (Raw.buffer 0) Raw.recursion_guard Raw.pretty_oneline (to_raw t)
+  Raw.pretty (Raw.buffer 0) Raw.recursion_guard Raw.pretty_oneline
+    (Handle.raw_exn t)
   |> Raw.to_string |> Raw.unwrap_string
 
 let sexp_of_t t = Sexp.Atom (to_string_hum t)
 
 let view j : data =
-  let raw = to_raw j in
+  let raw = Handle.raw_exn j in
   match Raw.type_ raw with
   | Raw.Number ->
       Number (Raw.unwrap_number raw)
@@ -70,7 +59,7 @@ let view j : data =
   | Raw.Boolean ->
       Boolean (Raw.unwrap_boolean raw)
   | Raw.Fiber ->
-      Fiber j
+      Fiber (Handle.cast j)
   | Raw.String ->
       String (Raw.unwrap_string raw)
   | Raw.Symbol ->
@@ -78,26 +67,25 @@ let view j : data =
   | Raw.Keyword ->
       Keyword (Raw.unwrap_keyword raw)
   | Raw.Array ->
-      Array j
+      Array (Handle.cast j)
   | Raw.Tuple ->
-      Tuple j
+      Tuple (Handle.cast j)
   | Raw.Table ->
-      Table j
+      Table (Handle.cast j)
   | Raw.Struct ->
-      Struct j
+      Struct (Handle.cast j)
   | Raw.Buffer ->
-      Buffer j
+      Buffer (Handle.cast j)
   | Raw.Function ->
-      Function j
+      Function (Handle.cast j)
   | Raw.Cfunction ->
-      Cfunction j
+      Cfunction (Handle.cast j)
   | Raw.Abstract ->
-      Abstract j
+      Abstract (Handle.cast j)
   | Raw.Pointer ->
-      Pointer j
+      Pointer (Handle.cast j)
 
-let to_janet (v : data) =
-  match v with
+let to_raw = function
   | Number n ->
       Raw.wrap_number_safe n
   | Nil ->
@@ -110,46 +98,27 @@ let to_janet (v : data) =
       Raw.symbolv s (String.length s)
   | Keyword s ->
       Raw.keywordv s (String.length s)
-  | Fiber h
-  | Array h
-  | Tuple h
-  | Table h
-  | Struct h
-  | Buffer h
-  | Function h
-  | Cfunction h
-  | Abstract h
+  | Fiber h ->
+      Handle.raw_exn h
+  | Array h ->
+      Handle.raw_exn h
+  | Tuple h ->
+      Handle.raw_exn h
+  | Table h ->
+      Handle.raw_exn h
+  | Struct h ->
+      Handle.raw_exn h
+  | Buffer h ->
+      Handle.raw_exn h
+  | Function h ->
+      Handle.raw_exn h
+  | Cfunction h ->
+      Handle.raw_exn h
+  | Abstract h ->
+      Handle.raw_exn h
   | Pointer h ->
-      to_raw h
+      Handle.raw_exn h
 
 module Private = struct
-  let of_raw = of_raw
-
-  let vm t = t.vm
-
   let to_raw = to_raw
-
-  let to_janet = to_janet
-
-  let of_table = Fn.id
-
-  let to_table = Fn.id
-
-  let of_function = Fn.id
-
-  let of_array = Fn.id
-
-  let to_array = Fn.id
-
-  let of_tuple = Fn.id
-
-  let to_tuple = Fn.id
-
-  let of_struct = Fn.id
-
-  let to_struct = Fn.id
-
-  let of_buffer = Fn.id
-
-  let to_buffer = Fn.id
 end

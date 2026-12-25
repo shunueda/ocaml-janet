@@ -1,0 +1,9 @@
+type 'kind t
+
+val create : vm:Vm.t -> Raw.t -> 'kind t
+
+val derive : _ t -> Raw.t -> 'kind t
+
+val raw_exn : _ t -> Raw.t
+
+val cast : _ t -> 'kind t

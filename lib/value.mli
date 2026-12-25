@@ -1,24 +1,24 @@
-type t [@@deriving sexp_of]
+type t = [`Value] Handle.t [@@deriving sexp_of]
 
-type fiber
+type fiber = [`Fiber] Handle.t
 
-type array
+type array = [`Array] Handle.t
 
-type tuple
+type tuple = [`Tuple] Handle.t
 
-type table
+type table = [`Table] Handle.t
 
-type struct_
+type struct_ = [`Struct] Handle.t
 
-type buffer
+type buffer = [`Buffer] Handle.t
 
-type function_
+type function_ = [`Function] Handle.t
 
-type cfunction
+type cfunction = [`Cfunction] Handle.t
 
-type abstract
+type abstract = [`Abstract] Handle.t
 
-type pointer
+type pointer = [`Pointer] Handle.t
 
 type data =
   | Number of float
@@ -45,33 +45,5 @@ val to_string : t -> string
 val to_string_hum : t -> string
 
 module Private : sig
-  val of_raw : vm:Vm.t -> Raw.t -> t
-
-  val vm : t -> Vm.t
-
-  val to_raw : t -> Raw.t
-
-  val to_janet : data -> Raw.t
-
-  val of_table : table -> t
-
-  val to_table : t -> table
-
-  val of_function : function_ -> t
-
-  val of_array : array -> t
-
-  val to_array : t -> array
-
-  val of_tuple : tuple -> t
-
-  val to_tuple : t -> tuple
-
-  val of_struct : struct_ -> t
-
-  val to_struct : t -> struct_
-
-  val of_buffer : buffer -> t
-
-  val to_buffer : t -> buffer
+  val to_raw : data -> Raw.t
 end
