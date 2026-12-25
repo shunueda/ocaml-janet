@@ -8,7 +8,8 @@ type error = Parse of string | Compile of string | Runtime of string
 let dostring env ?source str =
   let janet = Raw.wrap_nil () in
   let e = Value.Private.of_table env |> Value.Private.to_raw in
-  (* OCaml string may contain NUL byte, so safer to use API with explicit length *)
+  (* OCaml string may contain NUL byte, so safer to use API with explicit
+     length *)
   let flag = Raw.dobytes e str (String.length str) source janet in
   match flag with
   | 0 ->
