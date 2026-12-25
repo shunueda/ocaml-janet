@@ -6,7 +6,7 @@ let create ~vm f =
   Handle.create ~vm (fun () ->
       Trampoline.closure (fun args ->
           match
-            args |> Core.Array.to_list
+            Array.to_list args
             |> List.map ~f:(fun raw -> Handle.create ~vm (fun () -> raw))
             |> f |> Value.Private.to_raw
           with
@@ -15,7 +15,5 @@ let create ~vm f =
           | exception Error data ->
               Result.Error (Value.Private.to_raw data)
           | exception exn ->
-              Result.Error
-                (let s = Exn.to_string exn in
-                 Raw.stringv s (String.length s) ) ) )
+              Result.Error (Value.Private.to_raw (String (Exn.to_string exn))) ) )
   |> Value.view

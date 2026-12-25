@@ -13,8 +13,7 @@
    (>= 3.24))
   (core
    (>= v0.17))
-  (core_unix
-   (>= v0.17))
+  base-threads
   (ppx_jane
    (>= v0.17))
   (expect_test_helpers_core :with-test)

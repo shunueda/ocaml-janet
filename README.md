@@ -51,7 +51,7 @@ let () =
   let prompt () = printf "janet> %!" in
   prompt () ;
   In_channel.iter_lines In_channel.stdin ~f:(fun line ->
-      if not (line |> String.strip |> String.is_empty) then eval env line ;
+      if not (String.for_all line ~f:Char.is_whitespace) then eval env line ;
       prompt () ) ;
   print_endline ""
 ```

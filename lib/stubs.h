@@ -14,14 +14,8 @@
 #define Janet_val(v) (*((Janet *)Data_custom_val(v)))
 
 static struct custom_operations janet_custom_ops = {
-    "janet",
-    custom_finalize_default,
-    custom_compare_default,
-    custom_hash_default,
-    custom_serialize_default,
-    custom_deserialize_default,
-    custom_compare_ext_default,
-    custom_fixed_length_default};
+    .identifier = "janet",
+};
 
 static inline value alloc_janet(Janet j) {
   value v = caml_alloc_custom(&janet_custom_ops, sizeof(Janet), 0, 1);
@@ -32,14 +26,8 @@ static inline value alloc_janet(Janet j) {
 #define JanetVM_val(v) (*((JanetVM **)Data_custom_val(v)))
 
 static struct custom_operations janet_vm_custom_ops = {
-    "janet_vm",
-    custom_finalize_default,
-    custom_compare_default,
-    custom_hash_default,
-    custom_serialize_default,
-    custom_deserialize_default,
-    custom_compare_ext_default,
-    custom_fixed_length_default};
+    .identifier = "janet_vm",
+};
 
 static inline value alloc_janet_vm(JanetVM *vm) {
   value v = caml_alloc_custom(&janet_vm_custom_ops, sizeof(JanetVM *), 0, 1);

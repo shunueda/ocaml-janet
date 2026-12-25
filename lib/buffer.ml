@@ -12,6 +12,6 @@ let push_string t s =
   let raw = Handle.raw_exn t in
   Raw.buffer_push_bytes raw s (String.length s)
 
-let length t = Raw.length (Handle.raw_exn t)
+let length = Collection.length
 
 let to_string t = Raw.to_string (Handle.raw_exn t) |> Raw.unwrap_string

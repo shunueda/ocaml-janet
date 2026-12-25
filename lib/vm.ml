@@ -1,3 +1,7 @@
+(* [Core] shadows [Thread] with its deprecated module. This is the only use of
+   [Thread] and we don't need core_unix (yet?) *)
+let current_thread () = Thread.id (Thread.self ())
+
 open! Core
 
 type state = Idle | Running | Closed
@@ -10,8 +14,6 @@ type t =
   ; mutable state: state }
 
 exception Panic of string
-
-let current_thread () = Core_thread.(self () |> id)
 
 let restoring_loaded f =
   let prev = Raw.vm_alloc () in
@@ -37,6 +39,10 @@ let check_thread_exn t =
   if t.thread <> current_thread () then
     raise_s [%message "VM is in the wrong thread"]
 
+let check_current_exn t =
+  if not (Raw.equals t.core_env (Raw.core_env None)) then
+    raise_s [%message "A different VM is loaded on this thread"]
+
 let check_loaded_exn t =
   check_thread_exn t ;
   match t.state with
@@ -45,8 +51,7 @@ let check_loaded_exn t =
   | Idle ->
       raise_s [%message "VM is not running"]
   | Running ->
-      if not (Raw.equals t.core_env (Raw.core_env None)) then
-        raise_s [%message "A different VM is loaded on this thread"]
+      check_current_exn t
 
 let run t f =
   check_thread_exn t ;
@@ -54,7 +59,7 @@ let run t f =
   | Closed ->
       raise_s [%message "VM is dead"]
   | Running ->
-      check_loaded_exn t ; f ()
+      check_current_exn t ; f ()
   | Idle ->
       restoring_loaded (fun () ->
           Raw.vm_load t.slot ;
@@ -75,10 +80,7 @@ let close t =
       Raw.vm_free t.slot
 
 let with_ f =
-  let vm = create () in
-  Exn.protect
-    ~f:(fun () -> run vm (fun () -> f vm))
-    ~finally:(fun () -> close vm)
+  Exn.protectx (create ()) ~f:(fun vm -> run vm (fun () -> f vm)) ~finally:close
 
 module Private = struct
   let root t = t.root
