@@ -88,6 +88,8 @@ external array : int -> t = "ocaml_janet_array"
 
 external array_push : t -> t -> unit = "ocaml_janet_array_push"
 
+external array_pop : t -> t = "ocaml_janet_array_pop"
+
 external putindex : t -> int -> t -> unit = "ocaml_janet_putindex"
 
 external gcroot : t -> unit = "ocaml_janet_gcroot"
@@ -95,6 +97,12 @@ external gcroot : t -> unit = "ocaml_janet_gcroot"
 external table : int -> t = "ocaml_janet_table"
 
 external table_put : t -> t -> t -> unit = "ocaml_janet_table_put"
+
+external table_remove : t -> t -> t = "ocaml_janet_table_remove"
+
+external table_proto : t -> t option = "ocaml_janet_table_proto"
+
+external table_set_proto : t -> t option -> unit = "ocaml_janet_table_set_proto"
 
 external equals : t -> t -> bool = "ocaml_janet_equals"
 

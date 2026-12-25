@@ -6,6 +6,8 @@ val of_list : vm:Vm.t -> Value.data list -> t
 
 val push : t -> Value.data -> unit
 
+val pop : t -> Value.t
+
 val get : t -> int -> Value.t
 
 val length : t -> int

@@ -25,3 +25,17 @@ let%expect_test "set" =
     (1 2 nil 4)
     ("Janet__Vm.Panic(\"expected integer key for array in range [0, 2147483646), got -1\")")
     |}]
+
+let%expect_test "pop" =
+  let@ vm = Janet.Vm.with_ in
+  let array = Janet.Array.of_list ~vm [Number 1.; Number 2.] in
+  print_value (Janet.Array.pop array) ;
+  print_s [%sexp (Janet.Array.to_list array : Janet.Value.t list)] ;
+  print_value (Janet.Array.pop array) ;
+  print_value (Janet.Array.pop array) ;
+  [%expect {|
+    2
+    (1)
+    1
+    nil
+    |}]

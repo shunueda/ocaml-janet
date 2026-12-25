@@ -210,6 +210,12 @@ CAMLprim value ocaml_janet_array_push(value array_value, value x_value) {
   CAMLreturn(Val_unit);
 }
 
+CAMLprim value ocaml_janet_array_pop(value array_value) {
+  CAMLparam1(array_value);
+  CAMLreturn(alloc_janet(JANET_TRY(
+      Janet, janet_array_pop(janet_unwrap_array(Janet_val(array_value))))));
+}
+
 CAMLprim value ocaml_janet_putindex(value ds_value, value index_value,
                                     value x_value) {
   CAMLparam3(ds_value, index_value, x_value);
@@ -242,6 +248,34 @@ CAMLprim value ocaml_janet_table_put(value table_value, value key_value,
   CAMLparam3(table_value, key_value, x_value);
   PROTECT(janet_table_put(janet_unwrap_table(Janet_val(table_value)),
                           Janet_val(key_value), Janet_val(x_value)));
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ocaml_janet_table_remove(value table_value, value key_value) {
+  CAMLparam2(table_value, key_value);
+  CAMLreturn(alloc_janet(JANET_TRY(
+      Janet, janet_table_remove(janet_unwrap_table(Janet_val(table_value)),
+                                Janet_val(key_value)))));
+}
+
+CAMLprim value ocaml_janet_table_proto(value table_value) {
+  CAMLparam1(table_value);
+  CAMLlocal1(proto_value);
+  JanetTable *proto = janet_unwrap_table(Janet_val(table_value))->proto;
+  if (proto == NULL) {
+    CAMLreturn(Val_none);
+  }
+  proto_value = alloc_janet(janet_wrap_table(proto));
+  CAMLreturn(caml_alloc_some(proto_value));
+}
+
+CAMLprim value ocaml_janet_table_set_proto(value table_value,
+                                           value proto_value) {
+  CAMLparam2(table_value, proto_value);
+  janet_unwrap_table(Janet_val(table_value))->proto =
+      Is_some(proto_value)
+          ? janet_unwrap_table(Janet_val(Some_val(proto_value)))
+          : NULL;
   CAMLreturn(Val_unit);
 }
 

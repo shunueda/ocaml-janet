@@ -13,6 +13,17 @@ let put t ~key ~data =
   let raw = Handle.raw_exn t in
   Raw.table_put raw (Value.Private.to_raw key) (Value.Private.to_raw data)
 
+let remove t k =
+  let raw = Handle.raw_exn t in
+  Raw.table_remove raw (Value.Private.to_raw k) |> Handle.derive t
+
+let proto t =
+  Raw.table_proto (Handle.raw_exn t) |> Option.map ~f:(Handle.derive t)
+
+let set_proto t proto =
+  let raw = Handle.raw_exn t in
+  Raw.table_set_proto raw (Option.map proto ~f:Handle.raw_exn)
+
 let length t = Raw.length (Handle.raw_exn t)
 
 let of_alist ~vm pairs =

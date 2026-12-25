@@ -9,6 +9,8 @@ let push t data =
   let raw = Handle.raw_exn t in
   Raw.array_push raw (Value.Private.to_raw data)
 
+let pop t = Raw.array_pop (Handle.raw_exn t) |> Handle.derive t
+
 let of_list ~vm items =
   let t = create ~capacity:(List.length items) ~vm () in
   List.iter items ~f:(push t) ;
