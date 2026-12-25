@@ -122,3 +122,56 @@ let%expect_test "using a value after its VM is gone raises" =
     "VM is dead"
     "VM is dead"
     |}]
+
+let%expect_test "equal and hash follow Janet's =" =
+  let@ _, env = with_env in
+  List.iter
+    [ ("1", "1")
+    ; ("1", "2")
+    ; ("\"a\"", "\"a\"")
+    ; ("\"a\"", ":a")
+    ; ("[1 [2]]", "[1 [2]]")
+    ; ("{:a 1}", "{:a 1}")
+    ; ("@{:a 1}", "@{:a 1}") ]
+    ~f:(fun (a, b) ->
+      let x = eval env a in
+      let y = eval env b in
+      let equal = Janet.Value.equal x y in
+      let same_hash = Janet.Value.hash x = Janet.Value.hash y in
+      printf "%s %s: %b\n" a b equal ;
+      if equal && not same_hash then print_endline "hashes differ" ) ;
+  let table = eval env "@{}" in
+  printf "same table: %b\n" (Janet.Value.equal table table) ;
+  [%expect
+    {|
+    1 1: true
+    1 2: false
+    "a" "a": true
+    "a" :a: false
+    [1 [2]] [1 [2]]: true
+    {:a 1} {:a 1}: true
+    @{:a 1} @{:a 1}: false
+    same table: true
+    |}]
+
+let%expect_test "compare follows Janet's order" =
+  let@ _, env = with_env in
+  List.map
+    ["\"b\""; "3"; ":k"; "\"a\""; "true"; "nil"; "[1 3]"; "-1"; "[1 2]"]
+    ~f:(eval env)
+  |> List.sort ~compare:Janet.Value.compare
+  |> List.iter ~f:print_value ;
+  print_value (eval env "(sorted [\"b\" 3 :k \"a\" true nil [1 3] -1 [1 2]])") ;
+  [%expect
+    {|
+    -1
+    3
+    nil
+    true
+    "\"a\""
+    "\"b\""
+    :k
+    "(1 2)"
+    "(1 3)"
+    "@[-1 3 nil true \"a\" \"b\" :k (1 2) (1 3)]"
+    |}]

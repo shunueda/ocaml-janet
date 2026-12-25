@@ -12,6 +12,12 @@ let eval env str = Janet.Env.dostring_exn env str
 
 let print_value value = print_s [%sexp (value : Janet.Value.t)]
 
+let print_alist alist =
+  let sorted =
+    List.sort alist ~compare:(fun (a, _) (b, _) -> Janet.Value.compare a b)
+  in
+  print_s [%sexp (sorted : (Janet.Value.t * Janet.Value.t) list)]
+
 let print_raises f =
   match f () with
   | _ ->

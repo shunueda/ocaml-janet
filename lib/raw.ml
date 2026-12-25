@@ -98,6 +98,12 @@ external table_put : t -> t -> t -> unit = "ocaml_janet_table_put"
 
 external equals : t -> t -> bool = "ocaml_janet_equals"
 
+external hash : t -> int = "ocaml_janet_hash"
+
+external compare : t -> t -> int = "ocaml_janet_compare"
+
+external next : t -> t -> t = "ocaml_janet_next"
+
 external length : t -> int = "ocaml_janet_length"
 
 external get : t -> t -> t = "ocaml_janet_get"

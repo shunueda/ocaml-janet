@@ -119,6 +119,12 @@ let to_raw = function
   | Pointer h ->
       Handle.raw_exn h
 
+let compare a b = Raw.compare (Handle.raw_exn a) (Handle.raw_exn b)
+
+let equal a b = Raw.equals (Handle.raw_exn a) (Handle.raw_exn b)
+
+let hash t = Raw.hash (Handle.raw_exn t)
+
 module Private = struct
   let to_raw = to_raw
 end

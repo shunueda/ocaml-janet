@@ -44,6 +44,12 @@ val to_string : t -> string
 
 val to_string_hum : t -> string
 
+val compare : t -> t -> int
+
+val equal : t -> t -> bool
+
+val hash : t -> int
+
 module Private : sig
   val to_raw : data -> Raw.t
 end
