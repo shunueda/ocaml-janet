@@ -1,35 +1,87 @@
 open! Core
 
-type t = {root: Root.t; core_env: Raw.t; thread: int; mutable alive: bool}
+type state = Idle | Running | Closed
+
+type t =
+  { root: Root.t
+  ; core_env: Raw.t
+  ; slot: Raw.vm
+  ; thread: int
+  ; mutable state: state }
 
 exception Panic of string
 
 let current_thread () = Core_thread.(self () |> id)
 
-let with_ f =
+let restoring_loaded f =
   let prev = Raw.vm_alloc () in
   Raw.vm_save prev ;
-  let _ = Raw.init () in
-  Exn.protect
-    ~f:(fun () ->
+  Exn.protect ~f ~finally:(fun () -> Raw.vm_load prev ; Raw.vm_free prev)
+
+let create () =
+  restoring_loaded (fun () ->
+      let _ = Raw.init () in
+      let slot = Raw.vm_alloc () in
       Callback.register_exception "ocaml_janet_panic" (Panic "") ;
       Raw.setdyn "err" (Raw.wrap_boolean false) ;
-      let t =
+      let vm =
         { root= Root.create ()
         ; core_env= Raw.core_env None
         ; thread= current_thread ()
-        ; alive= true }
+        ; state= Idle
+        ; slot }
       in
-      Exn.protect ~f:(fun () -> f t) ~finally:(fun () -> t.alive <- false) )
-    ~finally:(fun () -> Raw.deinit () ; Raw.vm_load prev ; Raw.vm_free prev)
+      Raw.vm_save slot ; vm )
+
+let check_thread_exn t =
+  if t.thread <> current_thread () then
+    raise_s [%message "VM is in the wrong thread"]
+
+let check_loaded_exn t =
+  check_thread_exn t ;
+  match t.state with
+  | Closed ->
+      raise_s [%message "VM is dead"]
+  | Idle ->
+      raise_s [%message "VM is not running"]
+  | Running ->
+      if not (Raw.equals t.core_env (Raw.core_env None)) then
+        raise_s [%message "A different VM is loaded on this thread"]
+
+let run t f =
+  check_thread_exn t ;
+  match t.state with
+  | Closed ->
+      raise_s [%message "VM is dead"]
+  | Running ->
+      check_loaded_exn t ; f ()
+  | Idle ->
+      restoring_loaded (fun () ->
+          Raw.vm_load t.slot ;
+          t.state <- Running ;
+          Exn.protect ~f ~finally:(fun () ->
+              t.state <- Idle ;
+              Raw.vm_save t.slot ) )
+
+let close t =
+  match t.state with
+  | Closed ->
+      raise_s [%message "VM is dead"]
+  | Running ->
+      raise_s [%message "VM is still running"]
+  | Idle ->
+      run t Raw.deinit ;
+      t.state <- Closed ;
+      Raw.vm_free t.slot
+
+let with_ f =
+  let vm = create () in
+  Exn.protect
+    ~f:(fun () -> run vm (fun () -> f vm))
+    ~finally:(fun () -> close vm)
 
 module Private = struct
   let root t = t.root
 
-  let check_exn t =
-    if not t.alive then raise_s [%message "VM is dead"]
-    else if t.thread <> current_thread () then
-      raise_s [%message "VM is in the wrong thread"]
-    else if not (Raw.equals t.core_env (Raw.core_env None)) then
-      raise_s [%message "A different VM is loaded on this thread"]
+  let check_loaded_exn = check_loaded_exn
 end
