@@ -45,11 +45,13 @@ val to_string : t -> string
 val to_string_hum : t -> string
 
 module Private : sig
-  val of_raw : Raw.t -> t
+  val of_raw : vm:Vm.t -> Raw.t -> t
+
+  val vm : t -> Vm.t
 
   val to_raw : t -> Raw.t
 
-  val wrap : data -> t
+  val to_janet : data -> Raw.t
 
   val of_table : table -> t
 

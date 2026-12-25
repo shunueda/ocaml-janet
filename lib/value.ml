@@ -1,6 +1,6 @@
 open! Core
 
-type t = {raw: Raw.t; session: Root.session; id: int}
+type t = {raw: Raw.t; vm: Vm.t; id: int}
 
 type fiber = t
 
@@ -40,15 +40,16 @@ type data =
   | Abstract of abstract
   | Pointer of pointer
 
-let of_raw raw =
-  let session, id = Root.register raw in
-  let t = {raw; session; id} in
-  Gc.Expert.add_finalizer_exn t (fun t -> Root.release t.session t.id) ;
+let of_raw ~vm raw =
+  let id = Root.register (Vm.Private.root vm) raw in
+  let t = {raw; vm; id} in
+  Gc.Expert.add_finalizer_exn t (fun t ->
+      Root.release (Vm.Private.root t.vm) t.id ) ;
   t
 
 let to_raw t =
-  if not (Root.is_live t.session) then invalid_arg "stale Janet value" ;
-  Root.drain t.session ;
+  if not (Vm.Private.is_alive t.vm) then invalid_arg "stale Janet value" ;
+  Root.drain (Vm.Private.root t.vm) ;
   t.raw
 
 let to_string t = Raw.to_string (to_raw t) |> Raw.unwrap_string
@@ -95,20 +96,20 @@ let view j : data =
   | Raw.Pointer ->
       Pointer j
 
-let wrap (v : data) =
+let to_janet (v : data) =
   match v with
   | Number n ->
-      of_raw (Raw.wrap_number_safe n)
+      Raw.wrap_number_safe n
   | Nil ->
-      of_raw (Raw.wrap_nil ())
+      Raw.wrap_nil ()
   | Boolean b ->
-      of_raw (Raw.wrap_boolean b)
+      Raw.wrap_boolean b
   | String s ->
-      of_raw (Raw.stringv s (String.length s))
+      Raw.stringv s (String.length s)
   | Symbol s ->
-      of_raw (Raw.symbolv s (String.length s))
+      Raw.symbolv s (String.length s)
   | Keyword s ->
-      of_raw (Raw.keywordv s (String.length s))
+      Raw.keywordv s (String.length s)
   | Fiber h
   | Array h
   | Tuple h
@@ -119,14 +120,16 @@ let wrap (v : data) =
   | Cfunction h
   | Abstract h
   | Pointer h ->
-      h
+      to_raw h
 
 module Private = struct
   let of_raw = of_raw
 
+  let vm t = t.vm
+
   let to_raw = to_raw
 
-  let wrap = wrap
+  let to_janet = to_janet
 
   let of_table = Fn.id
 

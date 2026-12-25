@@ -1,19 +1,23 @@
 open! Core
 
-type t = Root.session
+type t = {root: Root.t; mutable alive: bool}
 
 exception Panic of string
 
-let running = ref false
-
 let with_ f =
-  if !running then invalid_arg "a Janet VM is already running" ;
-  running := true ;
+  let prev = Raw.vm_alloc () in
+  Raw.vm_save prev ;
   let _ = Raw.init () in
-  Callback.register_exception "ocaml_janet_panic" (Panic "") ;
-  Raw.setdyn "err" (Raw.wrap_boolean false) ;
   Exn.protect
-    ~f:(fun () -> Root.with_ f)
-    ~finally:(fun () ->
-      Raw.deinit () ;
-      running := false )
+    ~f:(fun () ->
+      Callback.register_exception "ocaml_janet_panic" (Panic "") ;
+      Raw.setdyn "err" (Raw.wrap_boolean false) ;
+      let t = {root= Root.create (); alive= true} in
+      Exn.protect ~f:(fun () -> f t) ~finally:(fun () -> t.alive <- false) )
+    ~finally:(fun () -> Raw.deinit () ; Raw.vm_load prev ; Raw.vm_free prev)
+
+module Private = struct
+  let root t = t.root
+
+  let is_alive t = t.alive
+end

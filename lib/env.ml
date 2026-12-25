@@ -6,14 +6,15 @@ type error = Parse of string | Compile of string | Runtime of string
 [@@deriving sexp_of]
 
 let dostring env ?source str =
+  let raw = Value.Private.(to_raw (of_table env)) in
+  let vm = Value.Private.(vm (of_table env)) in
   let janet = Raw.wrap_nil () in
-  let e = Value.Private.of_table env |> Value.Private.to_raw in
   (* OCaml string may contain NUL byte, so safer to use API with explicit
      length *)
-  let flag = Raw.dobytes e str (String.length str) source janet in
+  let flag = Raw.dobytes raw str (String.length str) source janet in
   match flag with
   | 0 ->
-      Ok (Value.Private.of_raw janet)
+      Ok (Value.Private.of_raw ~vm janet)
   | _ ->
       let msg = janet |> Raw.to_string |> Raw.unwrap_string in
       if flag land Raw.do_error_parse <> 0 then Error (Parse msg)
@@ -28,9 +29,9 @@ let dostring_exn env ?source str =
   | Error e ->
       raise_s [%sexp (e : error)]
 
-let create ~vm:_ =
+let create ~vm =
   let env =
-    match Raw.core_env None |> Value.Private.of_raw |> Value.view with
+    match Raw.core_env None |> Value.Private.of_raw ~vm |> Value.view with
     | Table t ->
         t
     | _ ->
@@ -43,19 +44,17 @@ let create ~vm:_ =
       raise_s [%message "(make-env) did not return a table"]
 
 let lookup env name =
+  let raw = Value.Private.(to_raw (of_table env)) in
+  let vm = Value.Private.(vm (of_table env)) in
   let out = Raw.wrap_nil () in
-  match
-    Raw.resolve
-      Value.Private.(of_table env |> to_raw)
-      (Raw.symbolv name (String.length name))
-      out
-  with
+  match Raw.resolve raw (Raw.symbolv name (String.length name)) out with
   | Binding_none ->
       None
   | Binding_var ->
-      Some (Raw.array_peek out |> Value.Private.of_raw)
+      Some (Raw.array_peek out |> Value.Private.of_raw ~vm)
   | Binding_def | Binding_macro | Binding_dynamic_def | Binding_dynamic_macro ->
-      Some (Value.Private.of_raw out)
+      Some (Value.Private.of_raw ~vm out)
 
 let define env ?doc name v =
-  Value.Private.(Raw.def (of_table env |> to_raw) name (wrap v |> to_raw) doc)
+  let raw = Value.Private.(to_raw (of_table env)) in
+  Raw.def raw name (Value.Private.to_janet v) doc

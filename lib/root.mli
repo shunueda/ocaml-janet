@@ -1,11 +1,9 @@
-type session
+type t
 
-val with_ : (session -> 'a) -> 'a
+val create : unit -> t
 
-val is_live : session -> bool
+val drain : t -> unit
 
-val drain : session -> unit
+val register : t -> Raw.t -> int
 
-val register : Raw.t -> session * int
-
-val release : session -> int -> unit
+val release : t -> int -> unit

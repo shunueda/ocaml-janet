@@ -29,6 +29,24 @@ static inline value alloc_janet(Janet j) {
   return v;
 }
 
+#define JanetVM_val(v) (*((JanetVM **)Data_custom_val(v)))
+
+static struct custom_operations janet_vm_custom_ops = {
+    "janet_vm",
+    custom_finalize_default,
+    custom_compare_default,
+    custom_hash_default,
+    custom_serialize_default,
+    custom_deserialize_default,
+    custom_compare_ext_default,
+    custom_fixed_length_default};
+
+static inline value alloc_janet_vm(JanetVM *vm) {
+  value v = caml_alloc_custom(&janet_vm_custom_ops, sizeof(JanetVM *), 0, 1);
+  JanetVM_val(v) = vm;
+  return v;
+}
+
 // For immutable byte arrays possibly containing NUL bytes
 static inline value copy_janet_bytes(const uint8_t *bytes) {
   int32_t len = janet_string_length(bytes);

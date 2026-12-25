@@ -2,6 +2,8 @@ open! Core
 
 type t
 
+type vm
+
 type kind =
   | Number
   | Nil
@@ -31,6 +33,14 @@ type binding =
 external init : unit -> int = "ocaml_janet_init"
 
 external deinit : unit -> unit = "ocaml_janet_deinit"
+
+external vm_alloc : unit -> vm = "ocaml_janet_vm_alloc"
+
+external vm_free : vm -> unit = "ocaml_janet_vm_free"
+
+external vm_save : vm -> unit = "ocaml_janet_vm_save"
+
+external vm_load : vm -> unit = "ocaml_janet_vm_load"
 
 external core_env : t option -> t = "ocaml_janet_core_env"
 

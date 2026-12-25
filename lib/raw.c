@@ -7,6 +7,25 @@ CAMLprim value ocaml_janet_deinit(value unit) {
   return Val_unit;
 }
 
+CAMLprim value ocaml_janet_vm_alloc(value unit) {
+  return alloc_janet_vm(janet_vm_alloc());
+}
+
+CAMLprim value ocaml_janet_vm_free(value vm_value) {
+  janet_vm_free(JanetVM_val(vm_value));
+  return Val_unit;
+}
+
+CAMLprim value ocaml_janet_vm_save(value into_value) {
+  janet_vm_save(JanetVM_val(into_value));
+  return Val_unit;
+}
+
+CAMLprim value ocaml_janet_vm_load(value from_value) {
+  janet_vm_load(JanetVM_val(from_value));
+  return Val_unit;
+}
+
 CAMLprim value ocaml_janet_core_env(value replacements_value) {
   CAMLparam1(replacements_value);
   JanetTable *replacements =
