@@ -22,7 +22,9 @@ let%expect_test "callback arguments are rooted" =
     (Janet.Closure.create ~vm (fun args ->
          kept := args ;
          Nil ) ) ;
-  let _ = Janet.Env.dostring_exn env "(keep @{:a 1}) (gccollect)" in
+  let (_ : Janet.Value.t) =
+    Janet.Env.dostring_exn env "(keep @{:a 1}) (gccollect)"
+  in
   print_s [%sexp (!kept : Janet.Value.t list)] ;
   [%expect {| ("@{:a 1}") |}]
 
@@ -39,7 +41,7 @@ let%expect_test "released when Janet drops it" =
   in
   Gc.full_major () ;
   print_endline "dropped by OCaml" ;
-  let _ = Janet.Env.dostring_exn env "(gccollect)" in
+  let (_ : Janet.Value.t) = Janet.Env.dostring_exn env "(gccollect)" in
   Gc.full_major () ; [%expect {|
     dropped by OCaml
     released
@@ -73,6 +75,8 @@ let%test_unit "many panics inside callbacks with GC on both sides" =
   let env = Janet.Env.create ~vm in
   define_bad_set vm env ;
   for _ = 1 to 500 do
-    let _ = Janet.Env.dostring_exn env "(bad-set) (gccollect)" in
+    let (_ : Janet.Value.t) =
+      Janet.Env.dostring_exn env "(bad-set) (gccollect)"
+    in
     Gc.full_major ()
   done

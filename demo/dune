@@ -2,7 +2,9 @@
  (name main)
  (public_name ocaml-janet-demo)
  (package janet-demo)
- (libraries janet core))
+ (libraries janet core)
+ (lint
+  (pps ppx_js_style -check-doc-comments)))
 
 (cram
  (package janet-demo)

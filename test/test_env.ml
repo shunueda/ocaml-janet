@@ -33,14 +33,14 @@ let%test "envs are isolated" =
   Janet.Vm.with_
   @@ fun vm ->
   let env = Janet.Env.create ~vm in
-  let _ = Janet.Env.dostring_exn env "(def x 1)" in
+  let (_ : Janet.Value.t) = Janet.Env.dostring_exn env "(def x 1)" in
   Option.is_none (Janet.Env.lookup (Janet.Env.create ~vm) "x")
 
 let%expect_test "lookup" =
   Janet.Vm.with_
   @@ fun vm ->
   let env = Janet.Env.create ~vm in
-  let _ =
+  let (_ : Janet.Value.t) =
     Janet.Env.dostring_exn env "(def a 1) (def n nil) (var b 1) (set b 2)"
   in
   print_s

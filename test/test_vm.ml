@@ -57,11 +57,11 @@ let%expect_test "swapped VMs keep their own state" =
     Janet.Vm.run vm (fun () ->
         Janet.Env.dostring_exn env str |> Janet.Value.to_string_hum )
   in
-  let _ = eval a env_a "(var n 0)" in
-  let _ = eval b env_b "(var n 0)" in
+  let (_ : string) = eval a env_a "(var n 0)" in
+  let (_ : string) = eval b env_b "(var n 0)" in
   for _ = 1 to 100 do
-    let _ = eval a env_a "(gccollect) (+= n 1)" in
-    let _ = eval b env_b "(gccollect) (+= n 10)" in
+    let (_ : string) = eval a env_a "(gccollect) (+= n 1)" in
+    let (_ : string) = eval b env_b "(gccollect) (+= n 10)" in
     ()
   done ;
   print_endline (eval a env_a "n") ;

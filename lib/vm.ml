@@ -20,7 +20,7 @@ let restoring_loaded f =
 
 let create () =
   restoring_loaded (fun () ->
-      let _ = Raw.init () in
+      let (_ : int) = Raw.init () in
       let slot = Raw.vm_alloc () in
       Stdlib.Callback.register_exception "ocaml_janet_panic" (Panic "") ;
       Raw.setdyn "err" (Raw.wrap_boolean false) ;

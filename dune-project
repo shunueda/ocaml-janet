@@ -33,7 +33,8 @@
   (ppx_assert :with-test)
   (ppx_compare :with-test)
   (ppx_expect :with-test)
-  (ppx_inline_test :with-test)))
+  (ppx_inline_test :with-test)
+  (ppx_js_style :with-test)))
 
 (package
  (name janet-demo)

@@ -16,6 +16,8 @@
  (libraries base threads)
  (preprocess
   (pps ppx_sexp_conv ppx_sexp_message ppx_sexp_value))
+ (lint
+  (pps ppx_js_style -check-doc-comments))
  (foreign_stubs
   (language c)
   (names :standard)
