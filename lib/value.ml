@@ -26,19 +26,20 @@ type data =
   | Number of float
   | Nil
   | Boolean of bool
-  | Fiber of fiber
+  | Fiber of (fiber[@sexp.opaque])
   | String of string
   | Symbol of string
   | Keyword of string
-  | Array of array
-  | Tuple of tuple
-  | Table of table
-  | Struct of struct_
-  | Buffer of buffer
-  | Function of function_
-  | Cfunction of cfunction
-  | Abstract of abstract
-  | Pointer of pointer
+  | Array of (array[@sexp.opaque])
+  | Tuple of (tuple[@sexp.opaque])
+  | Table of (table[@sexp.opaque])
+  | Struct of (struct_[@sexp.opaque])
+  | Buffer of (buffer[@sexp.opaque])
+  | Function of (function_[@sexp.opaque])
+  | Cfunction of (cfunction[@sexp.opaque])
+  | Abstract of (abstract[@sexp.opaque])
+  | Pointer of (pointer[@sexp.opaque])
+[@@deriving sexp_of]
 
 let to_string t = Raw.to_string (Handle.raw_exn t) |> Raw.unwrap_string
 

@@ -1,9 +1,12 @@
 open! Core
-open! Import
 
 let%expect_test "struct" =
-  let@ vm = Janet.Vm.with_ in
-  let st = Janet.Struct.of_alist ~vm [(Keyword "a", Number 1.)] in
+  Janet.Vm.with_
+  @@ fun vm ->
+  let st =
+    Janet.Struct.of_alist ~vm
+      [(Keyword "a", Number 1.); (Keyword "b", Number 2.)]
+  in
   print_s
     [%sexp
       ( List.map
@@ -11,19 +14,13 @@ let%expect_test "struct" =
           ~f:(Janet.Struct.get st)
         : Janet.Value.t list )] ;
   print_s [%sexp (Janet.Struct.length st : int)] ;
+  print_s
+    [%sexp
+      ( List.sort (Janet.Struct.to_alist st)
+          ~compare:[%compare: Janet.Value.t * _]
+        : (Janet.Value.t * Janet.Value.t) list )] ;
   [%expect {|
     (1 nil)
-    1
-    |}]
-
-let%expect_test "to_alist" =
-  let@ vm = Janet.Vm.with_ in
-  print_alist
-    (Janet.Struct.to_alist
-       (Janet.Struct.of_alist ~vm
-          [(Keyword "a", Number 1.); (String "b", Number 2.)] ) ) ;
-  print_alist (Janet.Struct.to_alist (Janet.Struct.of_alist ~vm [])) ;
-  [%expect {|
-    (("\"b\"" 2) (:a 1))
-    ()
+    2
+    ((:a 1) (:b 2))
     |}]

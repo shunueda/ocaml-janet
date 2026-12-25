@@ -17,5 +17,6 @@
    (>= v0.17))
   (ppx_jane
    (>= v0.17))
+  (expect_test_helpers_core :with-test)
   (ppx_expect :with-test)
   (ppx_inline_test :with-test)))

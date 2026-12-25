@@ -37,6 +37,7 @@ type data =
   | Cfunction of cfunction
   | Abstract of abstract
   | Pointer of pointer
+[@@deriving sexp_of]
 
 val view : t -> data
 
