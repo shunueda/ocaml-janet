@@ -245,6 +245,12 @@ CAMLprim value ocaml_janet_table_put(value table_value, value key_value,
   CAMLreturn(Val_unit);
 }
 
+CAMLprim value ocaml_janet_equals(value x_value, value y_value) {
+  CAMLparam2(x_value, y_value);
+  CAMLreturn(Val_bool(
+      JANET_TRY(int, janet_equals(Janet_val(x_value), Janet_val(y_value)))));
+}
+
 CAMLprim value ocaml_janet_length(value x_value) {
   CAMLparam1(x_value);
   CAMLreturn(Val_int(JANET_TRY(int32_t, janet_length(Janet_val(x_value)))));

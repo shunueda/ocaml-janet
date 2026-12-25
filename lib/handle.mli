@@ -1,6 +1,6 @@
 type 'kind t
 
-val create : vm:Vm.t -> Raw.t -> 'kind t
+val create : vm:Vm.t -> (unit -> Raw.t) -> 'kind t
 
 val derive : _ t -> Raw.t -> 'kind t
 

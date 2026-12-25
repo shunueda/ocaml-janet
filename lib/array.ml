@@ -2,7 +2,8 @@ open! Core
 
 type t = Value.array
 
-let create ?(capacity = 0) ~vm () = Raw.array capacity |> Handle.create ~vm
+let create ?(capacity = 0) ~vm () =
+  Handle.create ~vm (fun () -> Raw.array capacity)
 
 let push t data =
   let raw = Handle.raw_exn t in

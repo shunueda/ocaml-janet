@@ -96,6 +96,8 @@ external table : int -> t = "ocaml_janet_table"
 
 external table_put : t -> t -> t -> unit = "ocaml_janet_table_put"
 
+external equals : t -> t -> bool = "ocaml_janet_equals"
+
 external length : t -> int = "ocaml_janet_length"
 
 external get : t -> t -> t = "ocaml_janet_get"

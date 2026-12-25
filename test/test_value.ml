@@ -118,8 +118,7 @@ let%expect_test "using a value after its VM is gone raises" =
   let value = with_env (fun (_, env) -> eval env "@{}") in
   print_raises (fun () -> Janet.Value.view value) ;
   Janet.Vm.with_ (fun _ -> print_raises (fun () -> Janet.Value.view value)) ;
-  [%expect
-    {|
-    (Invalid_argument "stale Janet value")
-    (Invalid_argument "stale Janet value")
+  [%expect {|
+    "VM is dead"
+    "VM is dead"
     |}]

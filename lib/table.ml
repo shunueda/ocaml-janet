@@ -2,7 +2,8 @@ open! Core
 
 type t = Value.table
 
-let create ?(capacity = 0) ~vm () = Raw.table capacity |> Handle.create ~vm
+let create ?(capacity = 0) ~vm () =
+  Handle.create ~vm (fun () -> Raw.table capacity)
 
 let get t k =
   let raw = Handle.raw_exn t in

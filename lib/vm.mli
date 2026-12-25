@@ -7,5 +7,5 @@ val with_ : (t -> 'a) -> 'a
 module Private : sig
   val root : t -> Root.t
 
-  val is_alive : t -> bool
+  val check_exn : t -> unit
 end

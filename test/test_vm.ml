@@ -37,3 +37,42 @@ let%expect_test "each domain runs its own VM" =
   in
   print_s [%sexp (List.map domains ~f:Stdlib.Domain.join : string list)] ;
   [%expect {| (0 10 20 30) |}]
+
+let%expect_test "creating a value after its VM is gone raises" =
+  let vm = Janet.Vm.with_ Fn.id in
+  print_raises (fun () -> Janet.Table.create ~vm ()) ;
+  [%expect {| "VM is dead" |}]
+
+let%expect_test "using an outer VM's value inside a nested one raises" =
+  let@ vm, _ = with_env in
+  let table = Janet.Table.create ~vm () in
+  (let@ _ = with_env in
+   print_raises (fun () ->
+       Janet.Table.put table ~key:(String "k") ~data:(String "v") ) ) ;
+  print_s [%sexp (Janet.Table.length table : int)] ;
+  [%expect {|
+    "A different VM is loaded on this thread"
+    0
+    |}]
+
+let%expect_test "mixing values from two VMs raises" =
+  let@ vm, _ = with_env in
+  let outer = Janet.Table.create ~vm () in
+  let@ vm, _ = with_env in
+  let inner = Janet.Table.create ~vm () in
+  print_raises (fun () ->
+      Janet.Table.put inner ~key:(String "k") ~data:(Table outer) ) ;
+  print_s [%sexp (Janet.Table.length inner : int)] ;
+  [%expect {|
+    "A different VM is loaded on this thread"
+    0
+    |}]
+
+let%expect_test "using a value on another thread raises" =
+  let@ vm, _ = with_env in
+  let table = Janet.Table.create ~vm () in
+  print_raises (fun () ->
+      Stdlib.Domain.spawn (fun () ->
+          Janet.Table.put table ~key:(String "k") ~data:(String "v") )
+      |> Stdlib.Domain.join ) ;
+  [%expect {| "VM is in the wrong thread" |}]

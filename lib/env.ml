@@ -30,7 +30,7 @@ let dostring_exn env ?source str =
 
 let create ~vm =
   let env =
-    match Raw.core_env None |> Handle.create ~vm |> Value.view with
+    match Handle.create ~vm (fun () -> Raw.core_env None) |> Value.view with
     | Table t ->
         t
     | _ ->

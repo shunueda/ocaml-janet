@@ -3,9 +3,10 @@ open! Core
 type t = Value.buffer
 
 let of_string ~vm s =
-  let buffer = Raw.buffer (String.length s) in
-  Raw.buffer_push_bytes buffer s (String.length s) ;
-  buffer |> Handle.create ~vm
+  Handle.create ~vm (fun () ->
+      let buffer = Raw.buffer (String.length s) in
+      Raw.buffer_push_bytes buffer s (String.length s) ;
+      buffer )
 
 let length t = Raw.length (Handle.raw_exn t)
 

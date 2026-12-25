@@ -3,10 +3,11 @@ open! Core
 type t = Value.tuple
 
 let of_list ~vm items =
-  let values =
-    items |> List.map ~f:Value.Private.to_raw |> Core.Array.of_list
-  in
-  Raw.tuple_n values (Core.Array.length values) |> Handle.create ~vm
+  Handle.create ~vm (fun () ->
+      let values =
+        items |> List.map ~f:Value.Private.to_raw |> Core.Array.of_list
+      in
+      Raw.tuple_n values (Core.Array.length values) )
 
 let get t i =
   let raw = Handle.raw_exn t in
