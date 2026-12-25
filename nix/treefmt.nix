@@ -13,6 +13,9 @@
       ocamlformat.enable = true;
       # keep-sorted end
     };
-    settings.global.excludes = [ "vendor/**" ];
+    settings.global.excludes = [
+      "janet.opam"
+      "vendor/**"
+    ];
   };
 }
