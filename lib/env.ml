@@ -2,7 +2,7 @@ open! Base
 
 type t = Value.table
 
-type error = Parse of string | Compile of string | Runtime of string
+type error = Parse of string | Compile of string | Runtime of Value.t
 [@@deriving sexp_of]
 
 let dostring env ?source str =
@@ -11,15 +11,19 @@ let dostring env ?source str =
   (* OCaml string may contain NUL byte, so safer to use API with explicit
      length *)
   let flag = Raw.dobytes raw str (String.length str) source janet in
+  let value = Handle.derive env janet in
+  (* Janet never sets multiple flags *)
   match flag with
   | 0 ->
-      Ok (Handle.derive env janet)
+      Ok value
+  | _ when flag = Raw.do_error_parse ->
+      Error (Parse (Value.to_string value))
+  | _ when flag = Raw.do_error_compile ->
+      Error (Compile (Value.to_string value))
+  | _ when flag = Raw.do_error_runtime ->
+      Error (Runtime value)
   | _ ->
-      let msg = janet |> Raw.to_string |> Raw.unwrap_string in
-      if flag land Raw.do_error_parse <> 0 then Error (Parse msg)
-      else if flag land Raw.do_error_compile <> 0 then Error (Compile msg)
-      else if flag land Raw.do_error_runtime <> 0 then Error (Runtime msg)
-      else raise_s [%message "Unknown Janet error" (flag : int)]
+      raise_s [%message "Unknown Janet error" (flag : int)]
 
 let dostring_exn env ?source str =
   match dostring env ?source str with

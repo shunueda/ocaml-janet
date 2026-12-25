@@ -31,8 +31,10 @@ let eval env line =
     ( match Janet.Env.dostring env ~source:"repl" line with
     | Ok value ->
         Janet.Value.to_string_hum value
-    | Error (Parse msg | Compile msg | Runtime msg) ->
-        "error: " ^ msg )
+    | Error (Parse msg | Compile msg) ->
+        "error: " ^ msg
+    | Error (Runtime value) ->
+        "error: " ^ Janet.Value.to_string value )
 
 let () =
   (* Initialize VM and environment *)

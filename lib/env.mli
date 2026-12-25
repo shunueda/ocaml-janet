@@ -2,7 +2,7 @@ open! Base
 
 type t
 
-type error = Parse of string | Compile of string | Runtime of string
+type error = Parse of string | Compile of string | Runtime of Value.t
 [@@deriving sexp_of]
 
 val create : vm:Vm.t -> t

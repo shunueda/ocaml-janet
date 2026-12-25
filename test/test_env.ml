@@ -5,7 +5,7 @@ let%expect_test "dostring reports each kind of error" =
   Janet.Vm.with_
   @@ fun vm ->
   let env = Janet.Env.create ~vm in
-  List.iter ["(+ 1"; "(no-such-function)"; "(error 42)"] ~f:(fun str ->
+  List.iter ["(+ 1"; "(no-such-function)"; "(error {:code 1})"] ~f:(fun str ->
       print_s
         [%sexp
           ( Janet.Env.dostring env ~source:"test" str
@@ -17,7 +17,7 @@ let%expect_test "dostring reports each kind of error" =
       Parse
       "test:1:4: parse error: unexpected end of source, ( opened at line 1, column 1"))
     (Error (Compile "test:1:1: compile error: unknown symbol no-such-function"))
-    (Error (Runtime 42))
+    (Error (Runtime "{:code 1}"))
     (raised (Runtime 42))
     |}]
 
