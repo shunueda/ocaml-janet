@@ -1,6 +1,6 @@
 # ocaml-janet
 
-High-level OCaml bindings to [Janet](https://janet-lang.org/) C API.
+OCaml bindings to the [Janet](https://janet-lang.org/) programming language.
 
 ## Demo
 

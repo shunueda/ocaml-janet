@@ -4,8 +4,16 @@
 
 (license GPL-3.0-or-later)
 
+(authors "Shun Ueda <git@shunueda.org>")
+
+(maintainers "Shun Ueda <git@shunueda.org>")
+
+(source
+ (github shunueda/ocaml-janet))
+
 (package
  (name janet)
+ (synopsis "OCaml bindings to the Janet programming language")
  (depends
   (ocaml
    (>= 5.1))
