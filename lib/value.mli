@@ -1,3 +1,4 @@
+(** A handle to a Janet value, which stays alive as long as the handle does. *)
 type t = [`Value] Handle.t [@@deriving sexp_of]
 
 type fiber = [`Fiber] Handle.t
@@ -20,6 +21,7 @@ type abstract = [`Abstract] Handle.t
 
 type pointer = [`Pointer] Handle.t
 
+(** A Janet value seen from OCaml. Scalars and strings are copied, and the rest are handles to the same Janet object. *)
 type data =
   | Number of float
   | Nil
@@ -41,8 +43,10 @@ type data =
 
 val view : t -> data
 
+(** Like Janet's [string]. *)
 val to_string : t -> string
 
+(** Like the Janet REPL output. *)
 val to_string_hum : t -> string
 
 val compare : t -> t -> int
