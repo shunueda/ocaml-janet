@@ -25,7 +25,8 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     janet = {
-      url = "github:janet-lang/janet/v1.43.1";
+      # One commit after the v1.43.1 release, fixes critical bug in dostring
+      url = "github:janet-lang/janet?rev=618d4e06f1550cb6583e9f99df29060343901af5";
       flake = false;
     };
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";

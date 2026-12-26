@@ -7,4 +7,5 @@ module Array = Array
 module Tuple = Tuple
 module Buffer = Buffer
 module Function = Function
+module Fiber = Fiber
 module Closure = Closure

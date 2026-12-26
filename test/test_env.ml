@@ -29,6 +29,31 @@ let%expect_test "dostring reads past NUL bytes" =
     [%sexp (Janet.Env.dostring_exn env "(length \"a\000b\")" : Janet.Value.t)] ;
   [%expect {| 3 |}]
 
+let%expect_test "dostring runs the event loop" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  print_s
+    [%sexp
+      ( Janet.Env.dostring_exn env
+          "(do (def c (ev/chan)) (ev/spawn (ev/give c 5)) (ev/take c))"
+        : Janet.Value.t )] ;
+  [%expect {| 5 |}]
+
+let%expect_test "event loop errors raise" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  show_raise (fun () ->
+      Janet.Env.dostring env
+        "(do (def c (ev/chan)) (ev/go (fn []) nil c) (ev/chan-close c))" ) ;
+  print_s [%sexp (Janet.Env.dostring_exn env "1" : Janet.Value.t)] ;
+  [%expect
+    {|
+    (raised ("Janet__Vm.Panic(\"cannot write to closed channel\")"))
+    1
+    |}]
+
 let%test "envs are isolated" =
   Janet.Vm.with_
   @@ fun vm ->

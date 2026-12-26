@@ -170,6 +170,32 @@ CAMLprim value ocaml_janet_pcall(value fun_value, value argn_value,
   CAMLreturn(Val_int(res));
 }
 
+CAMLprim value ocaml_janet_fiber(value callee_value, value capacity_value,
+                                 value argc_value, value argv_value) {
+  CAMLparam4(callee_value, capacity_value, argc_value, argv_value);
+  int32_t argc = Int_val(argc_value);
+  Janet *argv = janet_malloc(sizeof(Janet) * argc);
+  for (int32_t i = 0; i < argc; i++) {
+    argv[i] = Janet_val(Field(argv_value, i));
+  }
+  JanetFiber *fiber = JANET_TRY(
+      JanetFiber *, janet_fiber(janet_unwrap_function(Janet_val(callee_value)),
+                                Int_val(capacity_value), argc, argv));
+  janet_free(argv);
+  CAMLreturn(alloc_janet_fiber_option(fiber));
+}
+
+CAMLprim value ocaml_janet_loop_fiber(value fiber_value) {
+  CAMLparam1(fiber_value);
+  CAMLreturn(Val_int(JANET_TRY(
+      int, janet_loop_fiber(janet_unwrap_fiber(Janet_val(fiber_value))))));
+}
+
+CAMLprim value ocaml_janet_current_fiber(value unit) {
+  CAMLparam1(unit);
+  CAMLreturn(alloc_janet_fiber_option(janet_current_fiber()));
+}
+
 CAMLprim value ocaml_janet_resolve(value env_value, value sym_value,
                                    value out_value) {
   CAMLparam3(env_value, sym_value, out_value);

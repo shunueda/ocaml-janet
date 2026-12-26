@@ -160,17 +160,17 @@
     "janet": {
       "flake": false,
       "locked": {
-        "lastModified": 1795365890,
-        "narHash": "sha256-SyQ+czEr9iA01LJlg4j0/9JmWbibFau9O0naXMIXvKU=",
+        "lastModified": 1795482020,
+        "narHash": "sha256-OIuIoIBidPuL08eAIWkKd5ugSgoPQ4bxkuGZ3LNzOus=",
         "owner": "janet-lang",
         "repo": "janet",
-        "rev": "b80a5a9d941028f20b87d22905c2bc8276f6b634",
+        "rev": "618d4e06f1550cb6583e9f99df29060343901af5",
         "type": "github"
       },
       "original": {
         "owner": "janet-lang",
-        "ref": "v1.43.1",
         "repo": "janet",
+        "rev": "618d4e06f1550cb6583e9f99df29060343901af5",
         "type": "github"
       }
     },

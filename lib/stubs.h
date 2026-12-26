@@ -23,6 +23,11 @@ static inline value alloc_janet(Janet j) {
   return v;
 }
 
+static inline value alloc_janet_fiber_option(JanetFiber *fiber) {
+  return fiber == NULL ? Val_none
+                       : caml_alloc_some(alloc_janet(janet_wrap_fiber(fiber)));
+}
+
 #define JanetVM_val(v) (*((JanetVM **)Data_custom_val(v)))
 
 static struct custom_operations janet_vm_custom_ops = {
@@ -77,11 +82,19 @@ static inline void protect_finish(JanetTryState *state, JanetSignal signal) {
   }
 }
 
+static inline void restore_depth(JanetTryState *state) {
+  JanetTryState current;
+  janet_try_init(&current);
+  current.stackn = state->stackn;
+  janet_restore(&current);
+}
+
 #define PROTECT(statement)                                                     \
   do {                                                                         \
     JanetTryState protect_state_;                                              \
     JanetSignal protect_signal_ = janet_try(&protect_state_);                  \
     if (!protect_signal_) {                                                    \
+      restore_depth(&protect_state_);                                          \
       statement;                                                               \
     }                                                                          \
     protect_finish(&protect_state_, protect_signal_);                          \

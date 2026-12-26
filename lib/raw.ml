@@ -78,6 +78,12 @@ external table_get : t -> t -> t = "ocaml_janet_table_get"
 
 external pcall : t -> int -> t array -> t -> t -> int = "ocaml_janet_pcall"
 
+external fiber : t -> int -> int -> t array -> t option = "ocaml_janet_fiber"
+
+external loop_fiber : t -> int = "ocaml_janet_loop_fiber"
+
+external current_fiber : unit -> t option = "ocaml_janet_current_fiber"
+
 external resolve : t -> t -> t -> binding = "ocaml_janet_resolve"
 
 external def : t -> string -> t -> string option -> unit = "ocaml_janet_def"
@@ -149,6 +155,8 @@ let pretty_color = 1
 let pretty_oneline = 2
 
 let pretty_notrunc = 4
+
+let status_dead = 0
 
 let signal_ok = 0
 
