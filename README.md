@@ -147,6 +147,7 @@ let%expect_test "Advanced: Step through a generator" =
 
 ~~~ocaml
 let%expect_test "Advanced: Run multiple VMs" =
+  (* A thread can switch between several VMs *)
   let vms =
     List.map [1.; 2.] ~f:(fun x ->
         let vm = Janet.Vm.create () in
@@ -162,7 +163,18 @@ let%expect_test "Advanced: Run multiple VMs" =
   [%expect {|
     1
     2
-    |}]
+    |}] ;
+  (* But a VM only works on the thread that created it *)
+  let vm = Janet.Vm.create () in
+  Core_thread.create ~on_uncaught_exn:`Print_to_stderr
+    (fun () ->
+      print_s
+        [%sexp
+          (Or_error.try_with (fun () -> Janet.Vm.run vm Fn.id) : unit Or_error.t)] )
+    ()
+  |> Core_thread.join ;
+  Janet.Vm.close vm ;
+  [%expect {| (Error "VM is in the wrong thread") |}]
 ~~~
 
 </details>
@@ -187,17 +199,6 @@ $ nix run github:shunueda/ocaml-janet#demo
 ```ocaml
 open! Core
 
-let eval env line =
-  print_endline
-    (* Janet errors come back to OCaml as a [Result] *)
-    ( match Janet.Env.dostring env ~source:"repl" line with
-    | Ok value ->
-        Janet.Value.to_string_hum value
-    | Error (Parse msg | Compile msg) ->
-        "error: " ^ msg
-    | Error (Runtime value) ->
-        "error: " ^ Janet.Value.to_string value )
-
 let () =
   (* Initialize VM and environment *)
   Janet.Vm.with_
@@ -216,12 +217,26 @@ let () =
     printf "janet> %!" ;
     match In_channel.(input_line stdin) with
     | Some line ->
-        eval env line ; loop ()
+        print_endline
+          (* Janet errors come back to OCaml as a [Result] *)
+          ( match Janet.Env.dostring env ~source:"repl" line with
+          | Ok value ->
+              Janet.Value.to_string_hum value
+          | Error (Parse msg | Compile msg) ->
+              "error: " ^ msg
+          | Error (Runtime value) ->
+              "error: " ^ Janet.Value.to_string value ) ;
+        loop ()
     | None ->
         print_endline ""
   in
   loop ()
 ```
+
+## Roadmap
+
+- [ ] Event loop unification. Run Janet's event loop on an OCaml one, such as [Eio](https://github.com/ocaml-multicore/eio), so a waiting Janet fiber doesn't block its OCaml thread.
+- [ ] ... what else are we missing?
 
 ## License
 

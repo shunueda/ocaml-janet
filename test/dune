@@ -1,6 +1,6 @@
 (library
  (name test_janet)
- (libraries janet core expect_test_helpers_core)
+ (libraries janet core core_unix.core_thread expect_test_helpers_core)
  (inline_tests)
  (preprocess
   (pps

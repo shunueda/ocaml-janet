@@ -29,6 +29,7 @@
   (ppx_sexp_value
    (>= v0.17))
   (core :with-test)
+  (core_unix :with-test)
   (expect_test_helpers_core :with-test)
   (ppx_assert :with-test)
   (ppx_compare :with-test)

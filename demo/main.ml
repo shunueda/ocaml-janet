@@ -1,16 +1,5 @@
 open! Core
 
-let eval env line =
-  print_endline
-    (* Janet errors come back to OCaml as a [Result] *)
-    ( match Janet.Env.dostring env ~source:"repl" line with
-    | Ok value ->
-        Janet.Value.to_string_hum value
-    | Error (Parse msg | Compile msg) ->
-        "error: " ^ msg
-    | Error (Runtime value) ->
-        "error: " ^ Janet.Value.to_string value )
-
 let () =
   (* Initialize VM and environment *)
   Janet.Vm.with_
@@ -29,7 +18,16 @@ let () =
     printf "janet> %!" ;
     match In_channel.(input_line stdin) with
     | Some line ->
-        eval env line ; loop ()
+        print_endline
+          (* Janet errors come back to OCaml as a [Result] *)
+          ( match Janet.Env.dostring env ~source:"repl" line with
+          | Ok value ->
+              Janet.Value.to_string_hum value
+          | Error (Parse msg | Compile msg) ->
+              "error: " ^ msg
+          | Error (Runtime value) ->
+              "error: " ^ Janet.Value.to_string value ) ;
+        loop ()
     | None ->
         print_endline ""
   in

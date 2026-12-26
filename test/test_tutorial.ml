@@ -94,6 +94,7 @@ let%expect_test "Advanced: Step through a generator" =
     |}]
 
 let%expect_test "Advanced: Run multiple VMs" =
+  (* A thread can switch between several VMs *)
   let vms =
     List.map [1.; 2.] ~f:(fun x ->
         let vm = Janet.Vm.create () in
@@ -109,4 +110,15 @@ let%expect_test "Advanced: Run multiple VMs" =
   [%expect {|
     1
     2
-    |}]
+    |}] ;
+  (* But a VM only works on the thread that created it *)
+  let vm = Janet.Vm.create () in
+  Core_thread.create ~on_uncaught_exn:`Print_to_stderr
+    (fun () ->
+      print_s
+        [%sexp
+          (Or_error.try_with (fun () -> Janet.Vm.run vm Fn.id) : unit Or_error.t)] )
+    ()
+  |> Core_thread.join ;
+  Janet.Vm.close vm ;
+  [%expect {| (Error "VM is in the wrong thread") |}]
