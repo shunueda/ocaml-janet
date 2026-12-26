@@ -1,5 +1,3 @@
-(* A Janet REPL with a function written in OCaml *)
-
 open! Core
 
 let eval env line =
@@ -27,9 +25,12 @@ let () =
          | _ ->
              raise (Janet.Closure.Error (String "expected a string")) ) ) ;
   (* Read and evaluate one line at a time *)
-  let prompt () = printf "janet> %!" in
-  prompt () ;
-  In_channel.iter_lines In_channel.stdin ~f:(fun line ->
-      if not (String.for_all line ~f:Char.is_whitespace) then eval env line ;
-      prompt () ) ;
-  print_endline ""
+  let rec loop () =
+    printf "janet> %!" ;
+    match In_channel.(input_line stdin) with
+    | Some line ->
+        eval env line ; loop ()
+    | None ->
+        print_endline ""
+  in
+  loop ()

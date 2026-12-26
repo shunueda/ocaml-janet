@@ -2,6 +2,172 @@
 
 OCaml bindings to the [Janet](https://janet-lang.org/) programming language.
 
+## Features
+
+<!-- `> sed -E '/^open/d; s#^let.* "(.*)" =#<details>\n<summary>\1</summary>\n\n~~~ocaml\n&#; s#\|}]$#&\n~~~\n\n</details>#' test/test_tutorial.ml` -->
+
+<!-- BEGIN mdsh -->
+<details>
+<summary>Evaluate Janet code and handle errors</summary>
+
+~~~ocaml
+let%expect_test "Evaluate Janet code and handle errors" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  print_s
+    [%sexp
+      ( List.map ["(+ 1 2)"; "(error :boom)"] ~f:(Janet.Env.dostring env)
+        : (Janet.Value.t, Janet.Env.error) Result.t list )] ;
+  [%expect {| ((Ok 3) (Error (Runtime :boom))) |}]
+~~~
+
+</details>
+
+<details>
+<summary>Call OCaml from Janet</summary>
+
+~~~ocaml
+let%expect_test "Call OCaml from Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  Janet.Env.define env "upcase"
+    (Janet.Closure.create ~vm (fun args ->
+         match List.map args ~f:Janet.Value.view with
+         | [String s] ->
+             String (String.uppercase s)
+         | _ ->
+             raise (Janet.Closure.Error (Keyword "bad-args")) ) ) ;
+  print_s
+    [%sexp
+      ( List.map ["(upcase \"hi\")"; "(upcase 1)"] ~f:(Janet.Env.dostring env)
+        : (Janet.Value.t, Janet.Env.error) Result.t list )] ;
+  [%expect {| ((Ok "\"HI\"") (Error (Runtime :bad-args))) |}]
+~~~
+
+</details>
+
+<details>
+<summary>Call Janet from OCaml</summary>
+
+~~~ocaml
+let%expect_test "Call Janet from OCaml" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  ( match
+      Janet.Env.dostring_exn env "(fn [a b] (+ a b))" |> Janet.Value.view
+    with
+  | Function add ->
+      print_s
+        [%sexp
+          ( Janet.Function.pcall add [Number 1.; Number 2.]
+            : (Janet.Value.t, Janet.Value.t) Result.t )]
+  | _ ->
+      failwith "not a function" ) ;
+  [%expect {| (Ok 3) |}]
+~~~
+
+</details>
+
+<details>
+<summary>Share data between OCaml and Janet</summary>
+
+~~~ocaml
+let%expect_test "Share data between OCaml and Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let table = Janet.Table.of_alist ~vm [(Keyword "a", Number 1.)] in
+  Janet.Env.define env "t" (Table table) ;
+  let (_ : Janet.Value.t) = Janet.Env.dostring_exn env "(update t :a inc)" in
+  print_s [%sexp (Janet.Table.get table (Keyword "a") : Janet.Value.t)] ;
+  [%expect {| 2 |}]
+~~~
+
+</details>
+
+<details>
+<summary>Advanced: Run fibers concurrently</summary>
+
+~~~ocaml
+let%expect_test "Advanced: Run fibers concurrently" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  ( match
+      Janet.Env.dostring_exn env
+        "(def done @[]) (fn [name time] (ev/sleep time) (array/push done name))"
+      |> Janet.Value.view
+    with
+  | Function f ->
+      let slow = Janet.Fiber.create f [Keyword "slow"; Number 0.01] in
+      let fast = Janet.Fiber.create f [Keyword "fast"; Number 0.] in
+      Janet.Fiber.schedule slow ;
+      print_s
+        [%sexp
+          (Janet.Fiber.loop fast : (Janet.Value.t, Janet.Value.t) Result.t)]
+  | _ ->
+      failwith "not a function" ) ;
+  [%expect {| (Ok "@[:fast :slow]") |}]
+~~~
+
+</details>
+
+<details>
+<summary>Advanced: Step through a generator</summary>
+
+~~~ocaml
+let%expect_test "Advanced: Step through a generator" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  ( match
+      Janet.Env.dostring_exn env "(coro (yield 1) (yield 2) 3)"
+      |> Janet.Value.view
+    with
+  | Fiber fiber ->
+      for _ = 1 to 3 do
+        print_s [%sexp (Janet.Fiber.continue fiber Nil : Janet.Fiber.step)]
+      done
+  | _ ->
+      failwith "not a fiber" ) ;
+  [%expect {|
+    (Yielded 1)
+    (Yielded 2)
+    (Done 3)
+    |}]
+~~~
+
+</details>
+
+<details>
+<summary>Advanced: Run multiple VMs</summary>
+
+~~~ocaml
+let%expect_test "Advanced: Run multiple VMs" =
+  let vms =
+    List.map [1.; 2.] ~f:(fun x ->
+        let vm = Janet.Vm.create () in
+        Janet.Vm.run vm (fun () ->
+            let env = Janet.Env.create ~vm in
+            Janet.Env.define env "x" (Number x) ;
+            (vm, env) ) )
+  in
+  List.iter vms ~f:(fun (vm, env) ->
+      Janet.Vm.run vm (fun () ->
+          print_s [%sexp (Janet.Env.dostring_exn env "x" : Janet.Value.t)] ) ;
+      Janet.Vm.close vm ) ;
+  [%expect {|
+    1
+    2
+    |}]
+~~~
+
+</details>
+<!-- END mdsh -->
+
 ## Demo
 
 A small Janet REPL with function written in OCaml. Code lives in [`./demo`](./demo). Try it with:
@@ -16,13 +182,9 @@ $ dune exec ocaml-janet-demo
 $ nix run github:shunueda/ocaml-janet#demo
 ```
 
-### Code
-
 <!-- `$ cat demo/main.ml` as ocaml -->
 
 ```ocaml
-(* A Janet REPL with a function written in OCaml *)
-
 open! Core
 
 let eval env line =
@@ -50,44 +212,16 @@ let () =
          | _ ->
              raise (Janet.Closure.Error (String "expected a string")) ) ) ;
   (* Read and evaluate one line at a time *)
-  let prompt () = printf "janet> %!" in
-  prompt () ;
-  In_channel.iter_lines In_channel.stdin ~f:(fun line ->
-      if not (String.for_all line ~f:Char.is_whitespace) then eval env line ;
-      prompt () ) ;
-  print_endline ""
+  let rec loop () =
+    printf "janet> %!" ;
+    match In_channel.(input_line stdin) with
+    | Some line ->
+        eval env line ; loop ()
+    | None ->
+        print_endline ""
+  in
+  loop ()
 ```
-
-
-### Output
-
-<!-- `$ sed -e '/^  janet> $/d' -e 's/^  janet> /  /' demo/demo.t` as cram -->
-
-```cram
-Evaluate Janet:
-
-  $ echo '(+ 1 2)' | ocaml-janet-demo
-  3
-
-Call an OCaml function, passing values both ways:
-
-  $ echo '(ocaml/upcase "hello")' | ocaml-janet-demo
-  "HELLO"
-
-OCaml errors become Janet errors:
-
-  $ echo '(ocaml/upcase 1)' | ocaml-janet-demo
-  error: expected a string
-
-  $ echo '(try (ocaml/upcase 1) ([e] (string "caught: " e)))' | ocaml-janet-demo
-  "caught: expected a string"
-
-Janet errors are reported:
-
-  $ echo '(error "boom")' | ocaml-janet-demo
-  error: boom
-```
-
 
 ## License
 
