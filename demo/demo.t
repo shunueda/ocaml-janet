@@ -6,18 +6,18 @@ Evaluate Janet:
 
 Call an OCaml function, passing values both ways:
 
-  $ echo '(ocaml/upcase "hello")' | ocaml-janet-demo
-  janet> "HELLO"
+  $ echo '(ocaml/add 1 2)' | ocaml-janet-demo
+  janet> 3
   janet> 
 
 OCaml errors become Janet errors:
 
-  $ echo '(ocaml/upcase 1)' | ocaml-janet-demo
-  janet> error: expected a string
+  $ echo '(ocaml/add 1 :x)' | ocaml-janet-demo
+  janet> error: bad-args
   janet> 
 
-  $ echo '(try (ocaml/upcase 1) ([e] (string "caught: " e)))' | ocaml-janet-demo
-  janet> "caught: expected a string"
+  $ echo '(try (ocaml/add 1 :x) ([e] [:caught e]))' | ocaml-janet-demo
+  janet> (:caught :bad-args)
   janet> 
 
 Janet errors are reported:

@@ -14,18 +14,20 @@ let%expect_test "Call OCaml from Janet" =
   Janet.Vm.with_
   @@ fun vm ->
   let env = Janet.Env.create ~vm in
-  Janet.Env.define env "upcase"
+  Janet.Env.define env "ocaml/add"
     (Janet.Closure.create ~vm (fun args ->
          match List.map args ~f:Janet.Value.view with
-         | [String s] ->
-             String (String.uppercase s)
+         | [Number a; Number b] ->
+             Number (a +. b)
          | _ ->
              raise (Janet.Closure.Error (Keyword "bad-args")) ) ) ;
   print_s
     [%sexp
-      ( List.map ["(upcase \"hi\")"; "(upcase 1)"] ~f:(Janet.Env.dostring env)
+      ( List.map
+          ["(ocaml/add 1 2)"; "(ocaml/add 1 :x)"]
+          ~f:(Janet.Env.dostring env)
         : (Janet.Value.t, Janet.Env.error) Result.t list )] ;
-  [%expect {| ((Ok "\"HI\"") (Error (Runtime :bad-args))) |}]
+  [%expect {| ((Ok 3) (Error (Runtime :bad-args))) |}]
 
 let%expect_test "Call Janet from OCaml" =
   Janet.Vm.with_

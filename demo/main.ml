@@ -6,13 +6,13 @@ let () =
   @@ fun vm ->
   let env = Janet.Env.create ~vm in
   (* Expose an OCaml function to Janet *)
-  Janet.Env.define env "ocaml/upcase"
+  Janet.Env.define env "ocaml/add"
     (Janet.Closure.create ~vm (fun args ->
          match List.map args ~f:Janet.Value.view with
-         | [String s] ->
-             String (String.uppercase s)
+         | [Number a; Number b] ->
+             Number (a +. b)
          | _ ->
-             raise (Janet.Closure.Error (String "expected a string")) ) ) ;
+             raise (Janet.Closure.Error (Keyword "bad-args")) ) ) ;
   (* Read and evaluate one line at a time *)
   let rec loop () =
     printf "janet> %!" ;
