@@ -2,6 +2,7 @@
   perSystem.treefmt = {
     programs = {
       # keep-sorted start block=yes
+      actionlint.enable = true;
       clang-format.enable = true;
       flake-edit.enable = true;
       keep-sorted.enable = true;

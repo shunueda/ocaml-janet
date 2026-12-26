@@ -14,8 +14,7 @@
  (lint
   (pps ppx_js_style -check-doc-comments)))
 
-(alias
- (name runtest)
- (deps
-  ;; Not sure if this is the most idiomatic way: enable lint for all files.
-  (alias_rec %{project_root}/lint)))
+(env
+ (_
+  ;; Off by default in release build
+  (inline_tests enabled)))

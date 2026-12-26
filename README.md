@@ -180,6 +180,14 @@ let%expect_test "Advanced: Run multiple VMs" =
 </details>
 <!-- END mdsh -->
 
+## Install
+
+Available on the opam registry: [`janet`](https://ocaml.org/p/janet).
+
+```console
+$ opam install janet
+```
+
 ## Demo
 
 A small Janet REPL with function written in OCaml. Code lives in [`./demo`](./demo). Try it with:
