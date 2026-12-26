@@ -80,6 +80,10 @@ external pcall : t -> int -> t array -> t -> t -> int = "ocaml_janet_pcall"
 
 external fiber : t -> int -> int -> t array -> t option = "ocaml_janet_fiber"
 
+external continue : t -> t -> t -> int = "ocaml_janet_continue"
+
+external schedule : t -> t -> unit = "ocaml_janet_schedule"
+
 external loop_fiber : t -> int = "ocaml_janet_loop_fiber"
 
 external current_fiber : unit -> t option = "ocaml_janet_current_fiber"

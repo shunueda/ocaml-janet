@@ -23,6 +23,49 @@ let%expect_test "loop waits for the event loop" =
      (Error :boom))
     |}]
 
+let%expect_test "continue" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let generator = fiber env "(fn [] (error (yield (yield 1))))" [] in
+  let sum = fiber env "(fn [x] (+ x (yield x)))" [Number 1.] in
+  print_s
+    [%sexp
+      ( List.map
+          [ (generator, Janet.Value.Nil)
+          ; (generator, Number 2.)
+          ; (generator, Number 3.)
+          ; (sum, Nil)
+          ; (sum, Number 2.) ]
+          ~f:(fun (fiber, x) -> Janet.Fiber.continue fiber x)
+        : Janet.Fiber.step list )] ;
+  [%expect
+    {|
+    ((Yielded 1)
+     (Yielded 2)
+     (Failed  3)
+     (Yielded 1)
+     (Done    3))
+    |}]
+
+let%expect_test "schedule" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let (_ : Janet.Value.t) = Janet.Env.dostring_exn env "(def c (ev/chan))" in
+  let give = fiber env "(fn [] (ev/give c 1) 2)" [] in
+  let take = fiber env "(fn [] (ev/take c))" [] in
+  Janet.Fiber.schedule take ;
+  Janet.Fiber.schedule give ;
+  print_s
+    [%sexp
+      ( [Janet.Fiber.loop take; Janet.Fiber.loop give]
+        : (Janet.Value.t, Janet.Value.t) Result.t list )] ;
+  [%expect {|
+    ((Ok 1)
+     (Ok 2))
+    |}]
+
 let%expect_test "arity mismatch" =
   Janet.Vm.with_
   @@ fun vm ->

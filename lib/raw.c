@@ -185,6 +185,23 @@ CAMLprim value ocaml_janet_fiber(value callee_value, value capacity_value,
   CAMLreturn(alloc_janet_fiber_option(fiber));
 }
 
+CAMLprim value ocaml_janet_continue(value fiber_value, value in_value,
+                                    value out_value) {
+  CAMLparam3(fiber_value, in_value, out_value);
+  JanetFiber *fiber = janet_unwrap_fiber(Janet_val(fiber_value));
+  Janet out = Janet_val(out_value);
+  int res = JANET_TRY(int, janet_continue(fiber, Janet_val(in_value), &out));
+  Janet_val(out_value) = out;
+  CAMLreturn(Val_int(res));
+}
+
+CAMLprim value ocaml_janet_schedule(value fiber_value, value x_value) {
+  CAMLparam2(fiber_value, x_value);
+  PROTECT(janet_schedule(janet_unwrap_fiber(Janet_val(fiber_value)),
+                         Janet_val(x_value)));
+  CAMLreturn(Val_unit);
+}
+
 CAMLprim value ocaml_janet_loop_fiber(value fiber_value) {
   CAMLparam1(fiber_value);
   CAMLreturn(Val_int(JANET_TRY(
