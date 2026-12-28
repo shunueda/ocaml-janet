@@ -5,41 +5,42 @@ open Janet
 let%expect_test "an idle VM can't be used" =
   let vm = Vm.create () in
   let env = Vm.run vm (fun () -> Env.create ~vm) in
-  show_raise (fun () -> Env.dostring_exn env "1") ;
-  [%expect {| (raised "VM is not running") |}] ;
+  require_does_raise [%here] (fun () -> Env.dostring_exn env "1") ;
+  [%expect {| "VM is not running" |}] ;
   Vm.close vm
 
 let%expect_test "a running VM can't be closed" =
   let vm = Vm.create () in
-  Vm.run vm (fun () -> show_raise (fun () -> Vm.close vm)) ;
-  [%expect {| (raised "VM is still running") |}] ;
+  Vm.run vm (fun () -> require_does_raise [%here] (fun () -> Vm.close vm)) ;
+  [%expect {| "VM is still running" |}] ;
   Vm.close vm
 
 let%expect_test "a closed VM can't be used" =
   let vm = Vm.create () in
   let env = Vm.run vm (fun () -> Env.create ~vm) in
   Vm.close vm ;
-  show_raise (fun () -> Env.dostring_exn env "1") ;
-  show_raise (fun () -> Table.create ~vm ()) ;
-  show_raise (fun () -> Vm.run vm Fn.id) ;
-  show_raise (fun () -> Vm.close vm) ;
+  require_does_raise [%here] (fun () -> Env.dostring_exn env "1") ;
+  require_does_raise [%here] (fun () -> Table.create ~vm ()) ;
+  require_does_raise [%here] (fun () -> Vm.run vm Fn.id) ;
+  require_does_raise [%here] (fun () -> Vm.close vm) ;
   [%expect
     {|
-    (raised "VM is dead")
-    (raised "VM is dead")
-    (raised "VM is dead")
-    (raised "VM is dead")
+    "VM is dead"
+    "VM is dead"
+    "VM is dead"
+    "VM is dead"
     |}]
 
 let%expect_test "with_ closes the VM when the body raises" =
   let escaped = ref None in
-  show_raise (fun () ->
+  require_does_raise [%here] (fun () ->
       Vm.with_ (fun vm ->
           escaped := Some vm ;
           failwith "boom" ) ) ;
-  [%expect {| (raised (Failure boom)) |}] ;
-  show_raise (fun () -> Vm.run (Option.value_exn !escaped) Fn.id) ;
-  [%expect {| (raised "VM is dead") |}]
+  [%expect {| (Failure boom) |}] ;
+  let vm = Option.value_exn !escaped in
+  require_does_raise [%here] (fun () -> Vm.run vm Fn.id) ;
+  [%expect {| "VM is dead" |}]
 
 let%expect_test "VMs don't share state" =
   let a = Vm.create () in
@@ -77,8 +78,8 @@ let%expect_test "nested VMs restore the outer one" =
   print_s [%sexp (Env.dostring_exn env "x" : Value.t)] ;
   [%expect {| 1 |}] ;
   (* ... even if the inner one raises *)
-  show_raise (fun () -> Vm.with_ (fun _ -> failwith "boom")) ;
-  [%expect {| (raised (Failure boom)) |}] ;
+  require_does_raise [%here] (fun () -> Vm.with_ (fun _ -> failwith "boom")) ;
+  [%expect {| (Failure boom) |}] ;
   print_s [%sexp (Env.dostring_exn env "x" : Value.t)] ;
   [%expect {| 1 |}]
 
@@ -98,11 +99,11 @@ let%expect_test "an outer VM can't be used inside an inner one" =
   Vm.with_
   @@ fun inner ->
   let inner_table = Table.create ~vm:inner () in
-  show_raise (fun () -> Vm.run outer Fn.id) ;
-  [%expect {| (raised "A different VM is loaded on this thread") |}] ;
-  show_raise (fun () ->
+  require_does_raise [%here] (fun () -> Vm.run outer Fn.id) ;
+  [%expect {| "A different VM is loaded on this thread" |}] ;
+  require_does_raise [%here] (fun () ->
       Table.put inner_table ~key:(String "k") ~data:(Table outer_table) ) ;
-  [%expect {| (raised "A different VM is loaded on this thread") |}] ;
+  [%expect {| "A different VM is loaded on this thread" |}] ;
   (* ... and nothing should be written *)
   print_s [%sexp (Table.length inner_table : int)] ;
   [%expect {| 0 |}]
@@ -128,14 +129,14 @@ let%expect_test "a VM can't be used from another thread" =
   let vm = Vm.create () in
   let env = Vm.run vm (fun () -> Env.create ~vm) in
   Stdlib.Domain.spawn (fun () ->
-      show_raise (fun () -> Env.dostring_exn env "1") ;
-      show_raise (fun () -> Vm.run vm Fn.id) ;
-      show_raise (fun () -> Vm.close vm) )
+      require_does_raise [%here] (fun () -> Env.dostring_exn env "1") ;
+      require_does_raise [%here] (fun () -> Vm.run vm Fn.id) ;
+      require_does_raise [%here] (fun () -> Vm.close vm) )
   |> Stdlib.Domain.join ;
   [%expect
     {|
-    (raised "VM is in the wrong thread")
-    (raised "VM is in the wrong thread")
-    (raised "VM is in the wrong thread")
+    "VM is in the wrong thread"
+    "VM is in the wrong thread"
+    "VM is in the wrong thread"
     |}] ;
   Vm.close vm

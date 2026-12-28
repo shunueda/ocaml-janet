@@ -19,12 +19,9 @@ let%expect_test "set" =
   Array.set array 3 (Number 4.) ;
   print_s [%sexp (Array.to_list array : Value.t list)] ;
   [%expect {| (1 2 nil 4) |}] ;
-  show_raise (fun () -> Array.set array (-1) Nil) ;
+  require_does_raise [%here] (fun () -> Array.set array (-1) Nil) ;
   [%expect
-    {|
-    (raised (
-      "Janet__Vm.Panic(\"expected integer key for array in range [0, 2147483646), got -1\")"))
-    |}]
+    {| ("Janet__Vm.Panic(\"expected integer key for array in range [0, 2147483646), got -1\")") |}]
 
 let%expect_test "pop" =
   Vm.with_

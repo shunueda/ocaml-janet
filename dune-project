@@ -33,10 +33,7 @@
   (core :with-test)
   (core_unix :with-test)
   (expect_test_helpers_core :with-test)
-  (ppx_assert :with-test)
-  (ppx_compare :with-test)
-  (ppx_expect :with-test)
-  (ppx_inline_test :with-test)
+  (ppx_jane :with-test)
   (ppx_js_style :with-test)))
 
 (package

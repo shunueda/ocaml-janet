@@ -18,7 +18,7 @@ let%expect_test "pcall" =
       [%expect {| (Ok -1) |}] ;
       print_s [%sexp (Function.pcall fail [] : (Value.t, Value.t) Result.t)] ;
       [%expect {| (Error 1) |}] ;
-      show_raise (fun () -> Function.pcall_exn fail []) ;
-      [%expect {| (raised 1) |}]
+      require_does_raise [%here] (fun () -> Function.pcall_exn fail []) ;
+      [%expect {| 1 |}]
   | _ ->
       failwith "not functions"

@@ -4,8 +4,8 @@ open Janet
 let%test_unit "of_string and to_string round-trip" =
   Vm.with_
   @@ fun vm ->
-  Quickcheck.test ~sexp_of:[%sexp_of: string]
-    String.quickcheck_generator ~f:(fun s ->
+  Quickcheck.test ~sexp_of:[%sexp_of: string] String.quickcheck_generator
+    ~f:(fun s ->
       let buffer = Buffer.of_string ~vm s in
       [%test_result: string] (Buffer.to_string buffer) ~expect:s ;
       [%test_result: int] (Buffer.length buffer) ~expect:(String.length s) )

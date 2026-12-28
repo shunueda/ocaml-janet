@@ -23,8 +23,8 @@ let%expect_test "dostring_exn raises the error" =
   Vm.with_
   @@ fun vm ->
   let env = Env.create ~vm in
-  show_raise (fun () -> Env.dostring_exn env "(error 1)") ;
-  [%expect {| (raised (Runtime 1)) |}]
+  require_does_raise [%here] (fun () -> Env.dostring_exn env "(error 1)") ;
+  [%expect {| (Runtime 1) |}]
 
 let%expect_test "dostring runs the event loop" =
   Vm.with_
@@ -41,11 +41,10 @@ let%expect_test "a panic in the event loop" =
   Vm.with_
   @@ fun vm ->
   let env = Env.create ~vm in
-  show_raise (fun () ->
+  require_does_raise [%here] (fun () ->
       Env.dostring env
         "(do (def c (ev/chan)) (ev/go (fn []) nil c) (ev/chan-close c))" ) ;
-  [%expect
-    {| (raised ("Janet__Vm.Panic(\"cannot write to closed channel\")")) |}] ;
+  [%expect {| ("Janet__Vm.Panic(\"cannot write to closed channel\")") |}] ;
   (* ... but vm should still be usable *)
   print_s [%sexp (Env.dostring_exn env "1" : Value.t)] ;
   [%expect {| 1 |}]

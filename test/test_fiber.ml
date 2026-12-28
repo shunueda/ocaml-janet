@@ -13,8 +13,8 @@ let%expect_test "arity mismatch" =
   Vm.with_
   @@ fun vm ->
   let env = Env.create ~vm in
-  show_raise (fun () -> create_fiber env "(fn [x] x)" []) ;
-  [%expect {| (raised "arity mismatch") |}]
+  require_does_raise [%here] (fun () -> create_fiber env "(fn [x] x)" []) ;
+  [%expect {| "arity mismatch" |}]
 
 let%expect_test "continue" =
   Vm.with_
