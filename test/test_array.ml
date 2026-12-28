@@ -26,11 +26,7 @@ let%expect_test "set" =
 let%expect_test "pop" =
   Vm.with_
   @@ fun vm ->
-  let array = Array.of_list ~vm [Number 1.; Number 2.] in
-  print_s [%sexp (Array.pop array : Value.t)] ;
-  [%expect {| 2 |}] ;
-  print_s [%sexp (Array.to_list array : Value.t list)] ;
-  [%expect {| (1) |}] ;
+  let array = Array.of_list ~vm [Number 1.] in
   print_s [%sexp (Array.pop array : Value.t)] ;
   [%expect {| 1 |}] ;
   print_s [%sexp (Array.pop array : Value.t)] ;

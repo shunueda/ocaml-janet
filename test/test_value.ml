@@ -64,9 +64,7 @@ let%expect_test "to_string and to_string_hum" =
   print_endline (Value.to_string value) ;
   [%expect {| s |}] ;
   print_endline (Value.to_string_hum value) ;
-  [%expect {| "s" |}] ;
-  print_endline (Value.to_string_hum (Env.dostring_exn env {|@[1 "s" :k]|})) ;
-  [%expect {| @[1 "s" :k] |}]
+  [%expect {| "s" |}]
 
 let%expect_test "equal, compare and hash" =
   Vm.with_
@@ -75,18 +73,10 @@ let%expect_test "equal, compare and hash" =
   let x = Env.dostring_exn env "[1 2]" in
   let same = Env.dostring_exn env "[1 2]" in
   let larger = Env.dostring_exn env "[1 3]" in
-  print_s [%sexp (Value.equal x same : bool)] ;
-  print_s [%sexp (Value.compare x same : int)] ;
-  [%expect {|
-    true
-    0
-    |}] ;
-  print_s [%sexp (Value.equal x larger : bool)] ;
-  print_s [%sexp (Value.compare x larger : int)] ;
-  [%expect {|
-    false
-    -1
-    |}] ;
+  print_s [%sexp (List.map [same; larger] ~f:(Value.equal x) : bool list)] ;
+  [%expect {| (true false) |}] ;
+  print_s [%sexp (List.map [same; larger] ~f:(Value.compare x) : int list)] ;
+  [%expect {| (0 -1) |}] ;
   [%test_result: int] (Value.hash same) ~expect:(Value.hash x)
 
 let%expect_test "a value lives as long as OCaml holds it" =

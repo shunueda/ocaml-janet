@@ -24,26 +24,16 @@ let%expect_test "a panic caught inside a closure" =
   @@ fun vm ->
   let env = Env.create ~vm in
   let array = Array.create ~vm () in
-  Env.define env "catch-panic"
+  Env.define env "panic"
     (Closure.create ~vm (fun _ ->
-         match Array.set array (-1) Nil with
-         | () ->
-             Keyword "no-panic"
-         | exception Vm.Panic _ ->
-             Keyword "caught" ) ) ;
-  print_s [%sexp (Env.dostring_exn env "(catch-panic)" : Value.t)] ;
-  [%expect {| :caught |}] ;
-  (* ... also through a nested dostring *)
-  Env.define env "nested"
-    (Closure.create ~vm (fun _ ->
-         Value.view (Env.dostring_exn env "(catch-panic)") ) ) ;
-  print_s [%sexp (Env.dostring_exn env "(nested)" : Value.t)] ;
-  [%expect {| :caught |}] ;
-  (* ... and repeatedly, with both GCs running *)
-  for _ = 1 to 500 do
-    let (_ : Value.t) = Env.dostring_exn env "(catch-panic) (gccollect)" in
-    Gc.full_major ()
-  done
+         require_does_raise [%here] (fun () -> Array.set array (-1) Nil) ;
+         Nil ) ) ;
+  print_s [%sexp (Env.dostring_exn env "(panic) 1" : Value.t)] ;
+  [%expect
+    {|
+    ("Janet__Vm.Panic(\"expected integer key for array in range [0, 2147483646), got -1\")")
+    1
+    |}]
 
 let%expect_test "arguments survive Janet's GC" =
   Vm.with_

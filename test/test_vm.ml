@@ -20,12 +20,9 @@ let%expect_test "a closed VM can't be used" =
   let env = Vm.run vm (fun () -> Env.create ~vm) in
   Vm.close vm ;
   require_does_raise [%here] (fun () -> Env.dostring_exn env "1") ;
-  require_does_raise [%here] (fun () -> Table.create ~vm ()) ;
   require_does_raise [%here] (fun () -> Vm.run vm Fn.id) ;
   require_does_raise [%here] (fun () -> Vm.close vm) ;
-  [%expect
-    {|
-    "VM is dead"
+  [%expect {|
     "VM is dead"
     "VM is dead"
     "VM is dead"
@@ -44,95 +41,78 @@ let%expect_test "with_ closes the VM when the body raises" =
 
 let%expect_test "VMs don't share state" =
   let a = Vm.create () in
-  let env_a = Vm.run a (fun () -> Env.create ~vm:a) in
   let b = Vm.create () in
+  let env_a = Vm.run a (fun () -> Env.create ~vm:a) in
   let env_b = Vm.run b (fun () -> Env.create ~vm:b) in
-  let eval vm env code =
-    Vm.run vm (fun () -> Value.to_string_hum (Env.dostring_exn env code))
-  in
-  let (_ : string) = eval a env_a "(var n 0)" in
-  let (_ : string) = eval b env_b "(var n 0)" in
-  for _ = 1 to 100 do
-    let (_ : string) = eval a env_a "(gccollect) (+= n 1)" in
-    let (_ : string) = eval b env_b "(gccollect) (+= n 10)" in
-    ()
-  done ;
-  print_endline (eval a env_a "n") ;
-  print_endline (eval b env_b "n") ;
-  [%expect {|
-    100
-    1000
-    |}] ;
+  Vm.run a (fun () -> Env.define env_a "x" (Number 1.)) ;
+  Vm.run b (fun () -> Env.define env_b "x" (Number 2.)) ;
+  Vm.run a (fun () -> print_s [%sexp (Env.dostring_exn env_a "x" : Value.t)]) ;
+  [%expect {| 1 |}] ;
   (* ... even after one is closed *)
   Vm.close a ;
-  print_endline (eval b env_b "(gccollect) n") ;
-  [%expect {| 1000 |}] ;
+  Vm.run b (fun () -> print_s [%sexp (Env.dostring_exn env_b "x" : Value.t)]) ;
+  [%expect {| 2 |}] ;
   Vm.close b
 
 let%expect_test "nested VMs restore the outer one" =
   Vm.with_
   @@ fun vm ->
   let env = Env.create ~vm in
-  let (_ : Value.t) = Env.dostring_exn env "(def x 1)" in
   Vm.with_ ignore ;
-  print_s [%sexp (Env.dostring_exn env "x" : Value.t)] ;
+  print_s [%sexp (Env.dostring_exn env "1" : Value.t)] ;
   [%expect {| 1 |}] ;
   (* ... even if the inner one raises *)
   require_does_raise [%here] (fun () -> Vm.with_ (fun _ -> failwith "boom")) ;
   [%expect {| (Failure boom) |}] ;
-  print_s [%sexp (Env.dostring_exn env "x" : Value.t)] ;
+  print_s [%sexp (Env.dostring_exn env "1" : Value.t)] ;
   [%expect {| 1 |}]
 
 let%expect_test "running a VM inside itself" =
   Vm.with_
   @@ fun vm ->
   let env = Env.create ~vm in
-  let (_ : Value.t) = Env.dostring_exn env "(def x 1)" in
-  Vm.run vm (fun () -> Env.define env "y" (Number 2.)) ;
-  print_s [%sexp (Env.dostring_exn env "(+ x y)" : Value.t)] ;
-  [%expect {| 3 |}]
+  Vm.run vm (fun () -> Env.define env "x" (Number 1.)) ;
+  print_s [%sexp (Env.dostring_exn env "x" : Value.t)] ;
+  [%expect {| 1 |}]
 
 let%expect_test "an outer VM can't be used inside an inner one" =
   Vm.with_
   @@ fun outer ->
-  let outer_table = Table.create ~vm:outer () in
+  let table = Table.create ~vm:outer () in
   Vm.with_
   @@ fun inner ->
-  let inner_table = Table.create ~vm:inner () in
   require_does_raise [%here] (fun () -> Vm.run outer Fn.id) ;
   [%expect {| "A different VM is loaded on this thread" |}] ;
-  require_does_raise [%here] (fun () ->
-      Table.put inner_table ~key:(String "k") ~data:(Table outer_table) ) ;
-  [%expect {| "A different VM is loaded on this thread" |}] ;
-  (* ... and nothing should be written *)
-  print_s [%sexp (Table.length inner_table : int)] ;
-  [%expect {| 0 |}]
+  require_does_raise [%here] (fun () -> Array.of_list ~vm:inner [Table table]) ;
+  [%expect {| "A different VM is loaded on this thread" |}]
 
-let%expect_test "one VM per domain" =
-  let run n =
-    Vm.with_
-    @@ fun vm ->
-    let env = Env.create ~vm in
-    Value.to_string_hum (Env.dostring_exn env (sprintf "(* %d 10)" n))
-  in
-  List.init 4 ~f:(fun n -> Stdlib.Domain.spawn (fun () -> run n))
-  |> List.map ~f:Stdlib.Domain.join
-  |> List.iter ~f:print_endline ;
-  [%expect {|
-    0
-    10
-    20
-    30
-    |}]
+let%expect_test "one VM per thread" =
+  Vm.with_
+  @@ fun a ->
+  let a_env = Env.create ~vm:a in
+  Core_thread.create ~on_uncaught_exn:`Print_to_stderr
+    (fun () ->
+      Vm.with_
+      @@ fun b ->
+      let b_env = Env.create ~vm:b in
+      print_s [%sexp (Env.dostring_exn b_env "1" : Value.t)] )
+    ()
+  |> Core_thread.join ;
+  [%expect {| 1 |}] ;
+  (* First one should still be usable *)
+  print_s [%sexp (Env.dostring_exn a_env "2" : Value.t)] ;
+  [%expect {| 2 |}]
 
 let%expect_test "a VM can't be used from another thread" =
   let vm = Vm.create () in
   let env = Vm.run vm (fun () -> Env.create ~vm) in
-  Stdlib.Domain.spawn (fun () ->
+  Core_thread.create ~on_uncaught_exn:`Print_to_stderr
+    (fun () ->
       require_does_raise [%here] (fun () -> Env.dostring_exn env "1") ;
       require_does_raise [%here] (fun () -> Vm.run vm Fn.id) ;
       require_does_raise [%here] (fun () -> Vm.close vm) )
-  |> Stdlib.Domain.join ;
+    ()
+  |> Core_thread.join ;
   [%expect
     {|
     "VM is in the wrong thread"

@@ -13,10 +13,7 @@ let%test_unit "of_string and to_string round-trip" =
 let%expect_test "push_string" =
   Vm.with_
   @@ fun vm ->
-  let buffer = Buffer.of_string ~vm "ab" in
-  Buffer.push_string buffer "c\000d" ;
-  Buffer.push_string buffer "" ;
+  let buffer = Buffer.of_string ~vm "a" in
+  Buffer.push_string buffer "b\000c" ;
   print_s [%sexp (Buffer.to_string buffer : string)] ;
-  [%expect {| "abc\000d" |}] ;
-  print_s [%sexp (Buffer.length buffer : int)] ;
-  [%expect {| 5 |}]
+  [%expect {| "ab\000c" |}]

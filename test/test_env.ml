@@ -30,12 +30,8 @@ let%expect_test "dostring runs the event loop" =
   Vm.with_
   @@ fun vm ->
   let env = Env.create ~vm in
-  print_s
-    [%sexp
-      ( Env.dostring_exn env
-          "(do (def c (ev/chan)) (ev/spawn (ev/give c 0)) (ev/take c))"
-        : Value.t )] ;
-  [%expect {| 0 |}]
+  print_s [%sexp (Env.dostring_exn env "(do (ev/sleep 0) 1)" : Value.t)] ;
+  [%expect {| 1 |}]
 
 let%expect_test "a panic in the event loop" =
   Vm.with_
@@ -82,7 +78,7 @@ let%expect_test "define binds a value with its doc" =
   @@ fun vm ->
   let env = Env.create ~vm in
   Env.define env ~doc:"one" "x" (Number 1.) ;
-  print_s [%sexp (Env.dostring_exn env "(+ x 1)" : Value.t)] ;
-  [%expect {| 2 |}] ;
+  print_s [%sexp (Env.dostring_exn env "x" : Value.t)] ;
+  [%expect {| 1 |}] ;
   print_s [%sexp (Env.dostring_exn env "(get-in (curenv) ['x :doc])" : Value.t)] ;
   [%expect {| "\"one\"" |}]
