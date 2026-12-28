@@ -1,27 +1,24 @@
 open! Core
 open! Expect_test_helpers_core
-
-let fn env str =
-  match Janet.Value.view (Janet.Env.dostring_exn env str) with
-  | Function f ->
-      f
-  | _ ->
-      failwith "not a function"
+open Janet
 
 let%expect_test "pcall" =
-  Janet.Vm.with_
+  Vm.with_
   @@ fun vm ->
-  let env = Janet.Env.create ~vm in
-  let sub = fn env "(fn [a b] (- a b))" in
-  let fail = fn env "(fn [] (error :boom))" in
-  print_s
-    [%sexp
-      ( [ Janet.Function.pcall sub [Number 1.; Number 2.]
-        ; Janet.Function.pcall fail [] ]
-        : (Janet.Value.t, Janet.Value.t) Result.t list )] ;
-  show_raise (fun () -> Janet.Function.pcall_exn fail []) ;
-  [%expect {|
-    ((Ok    -1)
-     (Error :boom))
-    (raised boom)
-    |}]
+  let env = Env.create ~vm in
+  match
+    ( Value.view (Env.dostring_exn env "(fn [a b] (- a b))")
+    , Value.view (Env.dostring_exn env "(fn [] (error 1))") )
+  with
+  | Function sub, Function fail ->
+      print_s
+        [%sexp
+          ( Function.pcall sub [Number 1.; Number 2.]
+            : (Value.t, Value.t) Result.t )] ;
+      [%expect {| (Ok -1) |}] ;
+      print_s [%sexp (Function.pcall fail [] : (Value.t, Value.t) Result.t)] ;
+      [%expect {| (Error 1) |}] ;
+      show_raise (fun () -> Function.pcall_exn fail []) ;
+      [%expect {| (raised 1) |}]
+  | _ ->
+      failwith "not functions"

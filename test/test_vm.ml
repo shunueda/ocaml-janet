@@ -1,61 +1,53 @@
 open! Core
 open! Expect_test_helpers_core
+open Janet
 
-let%expect_test "each domain runs its own VM" =
-  let run n =
-    Janet.Vm.with_ (fun vm ->
-        let env = Janet.Env.create ~vm in
-        Janet.Env.dostring_exn env (sprintf "(* %d 10)" n)
-        |> Janet.Value.to_string_hum )
-  in
-  Janet.Vm.with_
-  @@ fun _ ->
-  let domains =
-    List.init 4 ~f:(fun n -> Stdlib.Domain.spawn (fun () -> run n))
-  in
-  print_s [%sexp (List.map domains ~f:Stdlib.Domain.join : string list)] ;
-  [%expect {| (0 10 20 30) |}]
+let%expect_test "an idle VM can't be used" =
+  let vm = Vm.create () in
+  let env = Vm.run vm (fun () -> Env.create ~vm) in
+  show_raise (fun () -> Env.dostring_exn env "1") ;
+  [%expect {| (raised "VM is not running") |}] ;
+  Vm.close vm
 
-let%expect_test "mixing values from two VMs raises" =
-  Janet.Vm.with_
-  @@ fun vm ->
-  let outer = Janet.Table.create ~vm () in
-  Janet.Vm.with_
-  @@ fun vm ->
-  let inner = Janet.Table.create ~vm () in
+let%expect_test "a running VM can't be closed" =
+  let vm = Vm.create () in
+  Vm.run vm (fun () -> show_raise (fun () -> Vm.close vm)) ;
+  [%expect {| (raised "VM is still running") |}] ;
+  Vm.close vm
+
+let%expect_test "a closed VM can't be used" =
+  let vm = Vm.create () in
+  let env = Vm.run vm (fun () -> Env.create ~vm) in
+  Vm.close vm ;
+  show_raise (fun () -> Env.dostring_exn env "1") ;
+  show_raise (fun () -> Table.create ~vm ()) ;
+  show_raise (fun () -> Vm.run vm Fn.id) ;
+  show_raise (fun () -> Vm.close vm) ;
+  [%expect
+    {|
+    (raised "VM is dead")
+    (raised "VM is dead")
+    (raised "VM is dead")
+    (raised "VM is dead")
+    |}]
+
+let%expect_test "with_ closes the VM when the body raises" =
+  let escaped = ref None in
   show_raise (fun () ->
-      Janet.Table.put inner ~key:(String "k") ~data:(Table outer) ) ;
-  print_s [%sexp (Janet.Table.length inner : int)] ;
-  [%expect
-    {|
-    (raised "A different VM is loaded on this thread")
-    0
-    |}]
+      Vm.with_ (fun vm ->
+          escaped := Some vm ;
+          failwith "boom" ) ) ;
+  [%expect {| (raised (Failure boom)) |}] ;
+  show_raise (fun () -> Vm.run (Option.value_exn !escaped) Fn.id) ;
+  [%expect {| (raised "VM is dead") |}]
 
-let%expect_test "a VM can't be used from another thread" =
-  let vm = Janet.Vm.create () in
-  let env = Janet.Vm.run vm (fun () -> Janet.Env.create ~vm) in
-  Stdlib.Domain.spawn (fun () ->
-      show_raise (fun () -> Janet.Env.dostring_exn env "1") ;
-      show_raise (fun () -> Janet.Vm.run vm Fn.id) ;
-      show_raise (fun () -> Janet.Vm.close vm) )
-  |> Stdlib.Domain.join ;
-  Janet.Vm.close vm ;
-  [%expect
-    {|
-    (raised "VM is in the wrong thread")
-    (raised "VM is in the wrong thread")
-    (raised "VM is in the wrong thread")
-    |}]
-
-let%expect_test "swapped VMs keep their own state" =
-  let a = Janet.Vm.create () in
-  let env_a = Janet.Vm.run a (fun () -> Janet.Env.create ~vm:a) in
-  let b = Janet.Vm.create () in
-  let env_b = Janet.Vm.run b (fun () -> Janet.Env.create ~vm:b) in
-  let eval vm env str =
-    Janet.Vm.run vm (fun () ->
-        Janet.Env.dostring_exn env str |> Janet.Value.to_string_hum )
+let%expect_test "VMs don't share state" =
+  let a = Vm.create () in
+  let env_a = Vm.run a (fun () -> Env.create ~vm:a) in
+  let b = Vm.create () in
+  let env_b = Vm.run b (fun () -> Env.create ~vm:b) in
+  let eval vm env code =
+    Vm.run vm (fun () -> Value.to_string_hum (Env.dostring_exn env code))
   in
   let (_ : string) = eval a env_a "(var n 0)" in
   let (_ : string) = eval b env_b "(var n 0)" in
@@ -66,71 +58,84 @@ let%expect_test "swapped VMs keep their own state" =
   done ;
   print_endline (eval a env_a "n") ;
   print_endline (eval b env_b "n") ;
-  Janet.Vm.close a ;
-  print_endline (eval b env_b "(gccollect) n") ;
-  Janet.Vm.close b ;
   [%expect {|
     100
     1000
-    1000
-    |}]
+    |}] ;
+  (* ... even after one is closed *)
+  Vm.close a ;
+  print_endline (eval b env_b "(gccollect) n") ;
+  [%expect {| 1000 |}] ;
+  Vm.close b
 
-let%expect_test "running a VM inside another restores the outer one" =
-  let a = Janet.Vm.create () in
-  let env_a = Janet.Vm.run a (fun () -> Janet.Env.create ~vm:a) in
-  let b = Janet.Vm.create () in
-  Janet.Vm.run a (fun () ->
-      Janet.Env.define env_a "x" (Number 1.) ;
-      Janet.Vm.run b (fun () -> show_raise (fun () -> Janet.Vm.run a Fn.id)) ;
-      show_raise (fun () -> Janet.Vm.run b (fun () -> failwith "boom")) ;
-      print_s [%sexp (Janet.Env.dostring_exn env_a "x" : Janet.Value.t)] ) ;
-  Janet.Vm.close a ;
-  Janet.Vm.close b ;
-  [%expect
-    {|
-    (raised "A different VM is loaded on this thread")
-    (raised (Failure boom))
-    1
-    |}]
+let%expect_test "nested VMs restore the outer one" =
+  Vm.with_
+  @@ fun vm ->
+  let env = Env.create ~vm in
+  let (_ : Value.t) = Env.dostring_exn env "(def x 1)" in
+  Vm.with_ ignore ;
+  print_s [%sexp (Env.dostring_exn env "x" : Value.t)] ;
+  [%expect {| 1 |}] ;
+  (* ... even if the inner one raises *)
+  show_raise (fun () -> Vm.with_ (fun _ -> failwith "boom")) ;
+  [%expect {| (raised (Failure boom)) |}] ;
+  print_s [%sexp (Env.dostring_exn env "x" : Value.t)] ;
+  [%expect {| 1 |}]
 
-let%expect_test "running the loaded VM again keeps its state" =
-  let vm = Janet.Vm.create () in
-  let env = Janet.Vm.run vm (fun () -> Janet.Env.create ~vm) in
-  Janet.Vm.run vm (fun () ->
-      Janet.Env.define env "x" (Number 1.) ;
-      Janet.Vm.run vm (fun () -> Janet.Env.define env "y" (Number 2.)) ;
-      print_s [%sexp (Janet.Env.dostring_exn env "(+ x y)" : Janet.Value.t)] ) ;
-  Janet.Vm.close vm ;
+let%expect_test "running a VM inside itself" =
+  Vm.with_
+  @@ fun vm ->
+  let env = Env.create ~vm in
+  let (_ : Value.t) = Env.dostring_exn env "(def x 1)" in
+  Vm.run vm (fun () -> Env.define env "y" (Number 2.)) ;
+  print_s [%sexp (Env.dostring_exn env "(+ x y)" : Value.t)] ;
   [%expect {| 3 |}]
 
-let%expect_test "a VM is only usable while running" =
-  let vm = Janet.Vm.create () in
-  let env = Janet.Vm.run vm (fun () -> Janet.Env.create ~vm) in
-  show_raise (fun () -> Janet.Env.dostring_exn env "1") ;
-  Janet.Vm.run vm (fun () -> show_raise (fun () -> Janet.Vm.close vm)) ;
-  Janet.Vm.close vm ;
-  show_raise (fun () -> Janet.Env.dostring_exn env "1") ;
-  show_raise (fun () -> Janet.Table.create ~vm ()) ;
-  show_raise (fun () -> Janet.Vm.run vm Fn.id) ;
-  show_raise (fun () -> Janet.Vm.close vm) ;
-  [%expect
-    {|
-    (raised "VM is not running")
-    (raised "VM is still running")
-    (raised "VM is dead")
-    (raised "VM is dead")
-    (raised "VM is dead")
-    (raised "VM is dead")
+let%expect_test "an outer VM can't be used inside an inner one" =
+  Vm.with_
+  @@ fun outer ->
+  let outer_table = Table.create ~vm:outer () in
+  Vm.with_
+  @@ fun inner ->
+  let inner_table = Table.create ~vm:inner () in
+  show_raise (fun () -> Vm.run outer Fn.id) ;
+  [%expect {| (raised "A different VM is loaded on this thread") |}] ;
+  show_raise (fun () ->
+      Table.put inner_table ~key:(String "k") ~data:(Table outer_table) ) ;
+  [%expect {| (raised "A different VM is loaded on this thread") |}] ;
+  (* ... and nothing should be written *)
+  print_s [%sexp (Table.length inner_table : int)] ;
+  [%expect {| 0 |}]
+
+let%expect_test "one VM per domain" =
+  let run n =
+    Vm.with_
+    @@ fun vm ->
+    let env = Env.create ~vm in
+    Value.to_string_hum (Env.dostring_exn env (sprintf "(* %d 10)" n))
+  in
+  List.init 4 ~f:(fun n -> Stdlib.Domain.spawn (fun () -> run n))
+  |> List.map ~f:Stdlib.Domain.join
+  |> List.iter ~f:print_endline ;
+  [%expect {|
+    0
+    10
+    20
+    30
     |}]
 
-let%expect_test "with_ closes the VM when the body raises" =
-  let escaped = ref None in
-  show_raise (fun () ->
-      Janet.Vm.with_ (fun vm ->
-          escaped := Some vm ;
-          failwith "boom" ) ) ;
-  show_raise (fun () -> Janet.Vm.run (Option.value_exn !escaped) Fn.id) ;
-  [%expect {|
-    (raised (Failure boom))
-    (raised "VM is dead")
-    |}]
+let%expect_test "a VM can't be used from another thread" =
+  let vm = Vm.create () in
+  let env = Vm.run vm (fun () -> Env.create ~vm) in
+  Stdlib.Domain.spawn (fun () ->
+      show_raise (fun () -> Env.dostring_exn env "1") ;
+      show_raise (fun () -> Vm.run vm Fn.id) ;
+      show_raise (fun () -> Vm.close vm) )
+  |> Stdlib.Domain.join ;
+  [%expect
+    {|
+    (raised "VM is in the wrong thread")
+    (raised "VM is in the wrong thread")
+    (raised "VM is in the wrong thread")
+    |}] ;
+  Vm.close vm
