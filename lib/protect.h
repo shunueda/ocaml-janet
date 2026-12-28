@@ -1,68 +1,33 @@
-#ifndef OCAML_JANET_STUBS_H
-#define OCAML_JANET_STUBS_H
+#ifndef OCAML_JANET_PROTECT_H
+#define OCAML_JANET_PROTECT_H
 
-#include "janet.h"
-#include <caml/alloc.h>
+#include "convert.h"
 #include <caml/callback.h>
-#include <caml/custom.h>
 #include <caml/fail.h>
-#include <caml/memory.h>
-#include <caml/mlvalues.h>
-#include <stdint.h>
-#include <string.h>
 
-#define Janet_val(v) (*((Janet *)Data_custom_val(v)))
+/*
+ * Protection mechanism -- I'm _extremely_  unconfident with this!
+ * Basic idea is
+ *
+ * Problem: Janet `longjmp`s on panic, and we need to prevent that from
+ * crossing OCaml <-> C boundary, because it will skip the normal OCaml cleanup
+ * process during unwind, and we will end up in a corrupt runtime states. We
+ * need _some_ way to capture jumps and wrap them into values.
+ *
+ * Alternatives considered:
+ *  1. `JANET_TOP_LEVEL_SIGNAL`: catches only top-level, loses the error value.
+ *  2. Interposing longjmp: I _think_ it worked but it relies on internals and I
+ *  felt like I was inviting more problems.
+ */
 
-static struct custom_operations janet_custom_ops = {
-    .identifier = "janet",
-};
-
-static inline value alloc_janet(Janet j) {
-  value v = caml_alloc_custom(&janet_custom_ops, sizeof(Janet), 0, 1);
-  Janet_val(v) = j;
-  return v;
-}
-
-static inline value alloc_janet_fiber_option(JanetFiber *fiber) {
-  return fiber == NULL ? Val_none
-                       : caml_alloc_some(alloc_janet(janet_wrap_fiber(fiber)));
-}
-
-#define JanetVM_val(v) (*((JanetVM **)Data_custom_val(v)))
-
-static struct custom_operations janet_vm_custom_ops = {
-    .identifier = "janet_vm",
-};
-
-static inline value alloc_janet_vm(JanetVM *vm) {
-  value v = caml_alloc_custom(&janet_vm_custom_ops, sizeof(JanetVM *), 0, 1);
-  JanetVM_val(v) = vm;
-  return v;
-}
-
-// For immutable byte arrays possibly containing NUL bytes
-static inline value copy_janet_bytes(const uint8_t *bytes) {
-  int32_t len = janet_string_length(bytes);
-  return caml_alloc_initialized_string(len, (const char *)bytes);
-}
-
-static inline char *copy_ocaml_string(value v) {
-  size_t len = caml_string_length(v);
-  char *s = janet_malloc(len + 1);
-  memcpy(s, String_val(v), len + 1);
-  return s;
-}
-
-static inline char *copy_ocaml_string_option(value v) {
-  return Is_some(v) ? copy_ocaml_string(Some_val(v)) : NULL;
-}
-
-#define OCAML_BYTES(v) ((const uint8_t *)String_val(v))
+// Must match with that of registered name during VM initialization.
+#define PANIC_EXN "ocaml_janet_panic"
 
 static inline void raise_janet_panic(Janet error) {
-  const value *exn = caml_named_value("ocaml_janet_panic");
+  const value *exn = caml_named_value(PANIC_EXN);
   if (exn == NULL) {
-    caml_failwith("Janet panic");
+    caml_failwith(
+        "Internal error! No registered exception with name: " PANIC_EXN);
   }
   JanetString message;
   JanetTryState state;

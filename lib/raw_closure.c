@@ -1,5 +1,6 @@
-#include "stubs.h"
+#include "convert.h"
 #include <caml/callback.h>
+#include <caml/memory.h>
 
 static int closure_gc(void *data, size_t len) {
   caml_remove_generational_global_root((value *)data);

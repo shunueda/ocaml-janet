@@ -1,4 +1,6 @@
-#include "stubs.h"
+#include "convert.h"
+#include "protect.h"
+#include <caml/memory.h>
 
 CAMLprim value ocaml_janet_init(value unit) { return Val_int(janet_init()); }
 
