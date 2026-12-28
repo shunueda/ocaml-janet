@@ -182,7 +182,7 @@ let%expect_test "Advanced: Run multiple VMs" =
 </details>
 <!-- END mdsh -->
 
-<sub>NB: examples use [Core](https://github.com/janestreet/core).</sub>
+<sub>Auto-generated from [`./test/test_tutorial.ml`](./test/test_tutorial.ml). Examples use Jane Street's [core](https://github.com/janestreet/core).</sub>
 
 ## Install
 
