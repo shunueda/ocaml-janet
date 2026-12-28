@@ -45,7 +45,7 @@ let%expect_test "view" =
 let%test_unit "strings, symbols and keywords round-trip" =
   Vm.with_
   @@ fun vm ->
-  Quickcheck.test ~trials:200 ~sexp_of:String.sexp_of_t
+  Quickcheck.test ~sexp_of:String.sexp_of_t
     String.quickcheck_generator ~f:(fun s ->
       List.iter
         Value.[String s; Symbol s; Keyword s]
