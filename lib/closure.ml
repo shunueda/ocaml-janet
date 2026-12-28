@@ -4,7 +4,7 @@ exception Error of Value.data
 
 let create ~vm f =
   Handle.create ~vm (fun () ->
-      Trampoline.closure (fun args ->
+      Raw_closure.create (fun args ->
           match
             Array.to_list args
             |> List.map ~f:(fun raw -> Handle.create ~vm (fun () -> raw))
