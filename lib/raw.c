@@ -53,9 +53,13 @@ CAMLprim value ocaml_janet_dostring(value env_value, value str_value,
   char *source_path = copy_ocaml_string_option(source_value);
   JanetTable *env = janet_unwrap_table(Janet_val(env_value));
   Janet out = Janet_val(out_value);
-  int res = JANET_TRY(int, janet_dostring(env, str, source_path, &out));
+  int res;
+  JanetTryState state;
+  JanetSignal signal =
+      CATCH(&state, res = janet_dostring(env, str, source_path, &out));
   janet_free(str);
   janet_free(source_path);
+  raise_if_panicked(&state, signal);
   Janet_val(out_value) = out;
   CAMLreturn(Val_int(res));
 }
@@ -70,9 +74,13 @@ CAMLprim value ocaml_janet_dobytes(value env_value, value bytes_value,
   char *source_path = copy_ocaml_string_option(source_value);
   JanetTable *env = janet_unwrap_table(Janet_val(env_value));
   Janet out = Janet_val(out_value);
-  int res = JANET_TRY(int, janet_dobytes(env, bytes, len, source_path, &out));
+  int res;
+  JanetTryState state;
+  JanetSignal signal =
+      CATCH(&state, res = janet_dobytes(env, bytes, len, source_path, &out));
   janet_free(bytes);
   janet_free(source_path);
+  raise_if_panicked(&state, signal);
   Janet_val(out_value) = out;
   CAMLreturn(Val_int(res));
 }
@@ -174,8 +182,12 @@ CAMLprim value ocaml_janet_pcall(value fun_value, value argn_value,
 
   JanetFiber *fiber = NULL;
 
-  int res = JANET_TRY(int, janet_pcall(fun, argn, argv, &out, &fiber));
+  int res;
+  JanetTryState state;
+  JanetSignal signal =
+      CATCH(&state, res = janet_pcall(fun, argn, argv, &out, &fiber));
   janet_free(argv);
+  raise_if_panicked(&state, signal);
   Janet_val(out_value) = out;
   CAMLreturn(Val_int(res));
 }
@@ -188,10 +200,14 @@ CAMLprim value ocaml_janet_fiber(value callee_value, value capacity_value,
   for (int32_t i = 0; i < argc; i++) {
     argv[i] = Janet_val(Field(argv_value, i));
   }
-  JanetFiber *fiber = JANET_TRY(
-      JanetFiber *, janet_fiber(janet_unwrap_function(Janet_val(callee_value)),
+  JanetFiber *fiber;
+  JanetTryState state;
+  JanetSignal signal =
+      CATCH(&state,
+            fiber = janet_fiber(janet_unwrap_function(Janet_val(callee_value)),
                                 Int_val(capacity_value), argc, argv));
   janet_free(argv);
+  raise_if_panicked(&state, signal);
   CAMLreturn(alloc_janet_fiber_option(fiber));
 }
 
@@ -373,8 +389,11 @@ CAMLprim value ocaml_janet_tuple_n(value values_value, value n_value) {
   for (int32_t i = 0; i < n; i++) {
     values[i] = Janet_val(Field(values_value, i));
   }
-  JanetTuple tuple = JANET_TRY(JanetTuple, janet_tuple_n(values, n));
+  JanetTuple tuple;
+  JanetTryState state;
+  JanetSignal signal = CATCH(&state, tuple = janet_tuple_n(values, n));
   janet_free(values);
+  raise_if_panicked(&state, signal);
   CAMLreturn(alloc_janet(janet_wrap_tuple(tuple)));
 }
 

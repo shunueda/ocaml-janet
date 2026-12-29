@@ -20,51 +20,67 @@
 #include <caml/callback.h>
 #include <caml/fail.h>
 
+// Prefix for internal bugs
+#define BUG_PREFIX "ocaml-janet: BUG: "
+
 // Must match with that of registered name during VM initialization.
 #define PANIC_EXN "ocaml_janet_panic"
 
+// Rendered to a string right away, since nothing keeps the error value alive
+// afterwards.
 static inline void raise_janet_panic(Janet error) {
   const value *exn = caml_named_value(PANIC_EXN);
   if (exn == NULL) {
-    caml_failwith(
-        "Internal error! No registered exception with name: " PANIC_EXN);
+    caml_failwith(BUG_PREFIX "no registered exception named " PANIC_EXN);
   }
-  JanetString message;
   JanetTryState state;
-  if (!janet_try(&state)) {
-    message = janet_to_string(error);
-  } else {
-    message = janet_cstring("<unprintable Janet error>");
-  }
+  const JanetString message = !janet_try(&state)
+                                  ? janet_to_string(error)
+                                  : janet_cstring("<unprintable Janet error>");
   janet_restore(&state);
   caml_raise_with_arg(*exn, copy_janet_bytes(message));
 }
 
-static inline void protect_finish(JanetTryState *state, JanetSignal signal) {
-  janet_restore(state);
+// Entering a try counts as one level of Janet's stack depth. But evaluating
+// code only runs the event loop at depth 0, so our try would turn that off.
+// This puts the depth back and keeps the try active -- saving and restoring a
+// state is _seems_ to be the only public way to set it.
+static inline void restore_depth(JanetTryState *state) {
+  JanetTryState current;
+  janet_try_init(&current);
+  // Restore the stack depth
+  current.stackn = state->stackn;
+  janet_restore(&current);
+}
+
+// Runs a statement and returns the signal it panicked with, or 0. Use this
+// directly when there is something to clean up before raising.
+#define CATCH(state, statement)                                                \
+  ({                                                                           \
+    JanetSignal catch_signal_ = janet_try(state);                              \
+    if (!catch_signal_) {                                                      \
+      restore_depth(state);                                                    \
+      statement;                                                               \
+    }                                                                          \
+    janet_restore(state);                                                      \
+    catch_signal_;                                                             \
+  })
+
+static inline void raise_if_panicked(JanetTryState *state, JanetSignal signal) {
   if (signal) {
     raise_janet_panic(state->payload);
   }
 }
 
-static inline void restore_depth(JanetTryState *state) {
-  JanetTryState current;
-  janet_try_init(&current);
-  current.stackn = state->stackn;
-  janet_restore(&current);
-}
-
+// Runs a statement, raising an OCaml exception if it panics.
 #define PROTECT(statement)                                                     \
   do {                                                                         \
     JanetTryState protect_state_;                                              \
-    JanetSignal protect_signal_ = janet_try(&protect_state_);                  \
-    if (!protect_signal_) {                                                    \
-      restore_depth(&protect_state_);                                          \
-      statement;                                                               \
-    }                                                                          \
-    protect_finish(&protect_state_, protect_signal_);                          \
+    JanetSignal protect_signal_ = CATCH(&protect_state_, statement);           \
+    raise_if_panicked(&protect_state_, protect_signal_);                       \
   } while (0)
 
+// Protected call, but for an expression with a result.
 #define JANET_TRY(type, expr)                                                  \
   ({                                                                           \
     type janet_try_result_;                                                    \
