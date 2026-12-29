@@ -327,6 +327,7 @@ CAMLprim value ocaml_janet_table_remove(value table_value, value key_value) {
                                 Janet_val(key_value)))));
 }
 
+// FIXME: Not a Janet C API call, accesses the struct field directly
 CAMLprim value ocaml_janet_table_proto(value table_value) {
   CAMLparam1(table_value);
   CAMLlocal1(proto_value);
@@ -338,6 +339,7 @@ CAMLprim value ocaml_janet_table_proto(value table_value) {
   CAMLreturn(caml_alloc_some(proto_value));
 }
 
+// FIXME: Not a Janet C API call, accesses the struct field directly
 CAMLprim value ocaml_janet_table_set_proto(value table_value,
                                            value proto_value) {
   CAMLparam2(table_value, proto_value);
