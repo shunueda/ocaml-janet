@@ -37,6 +37,25 @@
   (ppx_js_style :with-test)))
 
 (package
+ (name ppx_janet)
+ (synopsis "WIP ppx for Janet")
+ (description "WIP ppx for Janet")
+ (tags
+  (janet bindings))
+ (depends
+  (ocaml
+   (>= 5.1))
+  (base
+   (>= v0.17))
+  (janet
+   (= :version))
+  (core :with-test)
+  ppxlib
+  (expect_test_helpers_core :with-test)
+  (ppx_jane :with-test)
+  (ppx_js_style :with-test)))
+
+(package
  (name janet-demo)
  (depends
   (janet

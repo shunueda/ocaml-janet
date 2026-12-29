@@ -1,0 +1,13 @@
+(library
+ (name test_ppx_janet)
+ (libraries janet core expect_test_helpers_core)
+ (inline_tests)
+ (preprocess
+  (pps ppx_jane ppx_janet))
+ (lint
+  (pps ppx_js_style -check-doc-comments)))
+
+(env
+ (_
+  ;; Off by default in release build
+  (inline_tests enabled)))

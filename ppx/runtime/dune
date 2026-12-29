@@ -1,0 +1,6 @@
+(library
+ (name ppx_janet_runtime)
+ (public_name ppx_janet.runtime)
+ (libraries base janet)
+ (lint
+  (pps ppx_js_style -check-doc-comments)))
