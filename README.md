@@ -252,6 +252,4 @@ let () =
 
 ## License
 
-[GPL-3.0-or-later](LICENSE).
-
-[`vendor/janet`](vendor/janet) contains the Janet source code, licensed under the [MIT License](vendor/janet/LICENSE).
+[GPL-3.0-or-later](LICENSE). [`./vendor/janet`](./vendor/janet) contains the Janet source code, licensed under the [MIT License](vendor/janet/LICENSE).
