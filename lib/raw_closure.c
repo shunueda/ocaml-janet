@@ -48,6 +48,7 @@ CAMLprim value ocaml_janet_closure(value fn_value) {
   CAMLparam1(fn_value);
   value *data = janet_abstract(&closure_type, sizeof(value));
   *data = fn_value;
+  // Prevent OCaml GC from freeing / moving out pointer
   caml_register_generational_global_root(data);
   CAMLreturn(alloc_janet(janet_wrap_abstract(data)));
 }
