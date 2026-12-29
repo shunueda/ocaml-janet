@@ -1,13 +1,6 @@
-#ifndef OCAML_JANET_PROTECT_H
-#define OCAML_JANET_PROTECT_H
-
-#include "convert.h"
-#include <caml/callback.h>
-#include <caml/fail.h>
-
 /*
- * Protection mechanism -- I'm _extremely_  unconfident with this!
- * Basic idea is
+ * Turns Janet panics into OCaml exceptions. I'm _extremely_ not confident about
+ * this!
  *
  * Problem: Janet `longjmp`s on panic, and we need to prevent that from
  * crossing OCaml <-> C boundary, because it will skip the normal OCaml cleanup
@@ -19,6 +12,13 @@
  *  2. Interposing longjmp: I _think_ it worked but it relies on internals and I
  *  felt like I was inviting more problems.
  */
+
+#ifndef OCAML_JANET_PROTECT_H
+#define OCAML_JANET_PROTECT_H
+
+#include "convert.h"
+#include <caml/callback.h>
+#include <caml/fail.h>
 
 // Must match with that of registered name during VM initialization.
 #define PANIC_EXN "ocaml_janet_panic"

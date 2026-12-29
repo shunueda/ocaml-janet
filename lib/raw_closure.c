@@ -1,3 +1,8 @@
+/*
+ * A Janet abstract type that holds an OCaml closure, for Janet -> OCaml
+ * function calls
+ */
+
 #include "convert.h"
 #include <caml/callback.h>
 #include <caml/memory.h>

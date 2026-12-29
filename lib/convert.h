@@ -1,3 +1,5 @@
+/* Conversion helpers between OCaml and Janet representations. */
+
 #ifndef OCAML_JANET_CONVERT_H
 #define OCAML_JANET_CONVERT_H
 

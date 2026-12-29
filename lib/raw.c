@@ -1,3 +1,11 @@
+/*
+ * Thin bindings to the Janet C API.
+ *
+ * NB: These should have absolutely no opinion and should stick to just unboxing
+ * argument, make one janet call, and box the result. Everything else belong in
+ * OCaml layer. Long-term goal is to codegen this.
+ */
+
 #include "convert.h"
 #include "protect.h"
 #include <caml/memory.h>
