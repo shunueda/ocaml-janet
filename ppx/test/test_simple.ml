@@ -45,3 +45,27 @@ let%expect_test "holes can use any variable name" =
   let greeting = {%janet|(string %{String env} %{String f})|} janet_env in
   print_endline (Janet.Value.to_string greeting) ;
   [%expect {| hello world |}]
+
+let%expect_test "trailing comment" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let value = {%janet|(+ 1 2) # three|} env in
+  print_endline (Janet.Value.to_string value) ;
+  [%expect {| 3 |}]
+
+let%expect_test "adjacent holes" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let value = {%janet|(string %{String "a"}%{String "b"})|} env in
+  print_endline (Janet.Value.to_string value) ;
+  [%expect {| ab |}]
+
+let%expect_test "Janet error" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  Expect_test_helpers_core.require_does_raise [%here] (fun () ->
+      {%janet|(error %{Keyword "boom"})|} env ) ;
+  [%expect {| boom |}]
