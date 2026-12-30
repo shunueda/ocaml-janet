@@ -32,17 +32,16 @@ let generate_impl ~ctxt (_rec_flag, type_decls) =
   List.map
     ~f:(fun typ_decl ->
       let func_name = {loc; txt= "janet_of_" ^ typ_decl.ptype_name.txt} in
-      match typ_decl with
-      | {ptype_kind= Ptype_abstract; ptype_manifest; _} -> (
-        match ptype_manifest with
-        | Some t ->
-            [%stri
-              let [%p Pat.var func_name] =
-               fun ~vm x -> [%e expr_of_type t] ~vm x]
-        | None ->
-            Location.raise_errorf ~loc "Cannot derive anything for this type" )
-      | {ptype_kind= Ptype_record dec_list; _} ->
-          let janet_of_t =
+      let janet_of_t =
+        match typ_decl with
+        | {ptype_kind= Ptype_abstract; ptype_manifest; _} -> (
+          match ptype_manifest with
+          | Some t ->
+              expr_of_type t
+          | None ->
+              Location.raise_errorf ~loc "Cannot derive anything for this type"
+          )
+        | {ptype_kind= Ptype_record dec_list; _} ->
             [%expr
               fun ~vm x ->
                 Janet.Value.Struct
@@ -57,10 +56,10 @@ let generate_impl ~ctxt (_rec_flag, type_decls) =
                                   [%e
                                     pexp_field ~loc [%expr x]
                                       {loc; txt= Lident dec.pld_name.txt}]] ) )] )]
-          in
-          [%stri let [%p Pat.var func_name] = [%e janet_of_t]]
-      | _ ->
-          Location.raise_errorf ~loc "Cannot derive anything for this type" )
+        | _ ->
+            Location.raise_errorf ~loc "Cannot derive anything for this type"
+      in
+      [%stri let [%p Pat.var func_name] = [%e janet_of_t]] )
     type_decls
 
 let init () =
