@@ -64,7 +64,7 @@ let generate_impl ~ctxt (_rec_flag, type_decls) =
         | _ ->
             Location.raise_errorf ~loc "Cannot derive anything for this type"
       in
-      [%stri let [%p Pat.var func_name] = [%e janet_of_t]] )
+      [%stri let rec [%p Pat.var func_name] = [%e janet_of_t]] )
     type_decls
 
 let init () =

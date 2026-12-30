@@ -81,3 +81,17 @@ let%expect_test "records sharing a field name" =
   print_endline
     (Janet.Value.to_string_hum ({%janet|[(%{cat} :name) (%{dog} :name)]|} env)) ;
   [%expect {| ("tama" "pochi") |}]
+
+type tree = {value: int; children: tree list} [@@deriving janet]
+
+let%expect_test "recursive type" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let tree =
+    janet_of_tree ~vm {value= 1; children= [{value= 2; children= []}]}
+  in
+  print_endline
+    (Janet.Value.to_string
+       ({%janet|(get-in %{tree} [:children 0 :value])|} env) ) ;
+  [%expect {| 2 |}]
