@@ -147,3 +147,13 @@ let%expect_test "list from Janet tuple" =
   let env = Janet.Env.create ~vm in
   print_s [%sexp (foos_of_janet ({%janet|[1 2 3]|} env) : int list)] ;
   [%expect {| (1 2 3) |}]
+
+let%expect_test "record from Janet table" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let config =
+    config_of_janet ({%janet|@{:port 8080 :host "localhost"}|} env)
+  in
+  print_s [%sexp (config : config)] ;
+  [%expect {| ((port 8080) (host localhost)) |}]

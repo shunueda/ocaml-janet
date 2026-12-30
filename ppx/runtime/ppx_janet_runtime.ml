@@ -42,3 +42,13 @@ let list_of_janet ~f ls =
       List.map ~f (Janet.Tuple.to_list t)
   | _ ->
       failwith "TODO"
+
+let field_exn x name =
+  let key = Janet.Value.Keyword name in
+  match Janet.Value.view x with
+  | Struct s ->
+      Janet.Struct.get s key
+  | Table t ->
+      Janet.Table.get t key
+  | _ ->
+      failwith "TODO"

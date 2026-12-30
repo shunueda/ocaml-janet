@@ -104,20 +104,15 @@ let generator ~ctxt (_rec_flag, type_decls) =
                     ptyp_constr ~loc
                       {loc; txt= Lident typ_decl.ptype_name.txt}
                       []] ->
-                match Janet.Value.view x with
-                | Struct s ->
-                    [%e
-                      pexp_record ~loc
-                        (List.map dec_list ~f:(fun dec ->
-                             ( {loc; txt= Lident dec.pld_name.txt}
-                             , [%expr
-                                 Janet.Struct.get s
-                                   (Janet.Value.Keyword
-                                      [%e estring ~loc dec.pld_name.txt] )
-                                 |> [%e type_of_janet dec.pld_type]] ) ) )
-                        None]
-                | _ ->
-                    failwith "TODO"]
+                [%e
+                  pexp_record ~loc
+                    (List.map dec_list ~f:(fun dec ->
+                         ( {loc; txt= Lident dec.pld_name.txt}
+                         , [%expr
+                             Ppx_janet_runtime.field_exn x
+                               [%e estring ~loc dec.pld_name.txt]
+                             |> [%e type_of_janet dec.pld_type]] ) ) )
+                    None]]
         | _ ->
             Location.raise_errorf ~loc "Cannot derive anything for this type"
       in
