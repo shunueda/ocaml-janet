@@ -95,3 +95,17 @@ let%expect_test "recursive type" =
     (Janet.Value.to_string
        ({%janet|(get-in %{tree} [:children 0 :value])|} env) ) ;
   [%expect {| 2 |}]
+
+module Without_base = struct
+  open! Stdlib
+
+  type ints = int list [@@deriving janet]
+end
+
+let%expect_test "deriving without Base" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let ints = Without_base.janet_of_ints ~vm [1; 2; 3] in
+  print_endline (Janet.Value.to_string ({%janet|(sum %{ints})|} env)) ;
+  [%expect {| 6 |}]
