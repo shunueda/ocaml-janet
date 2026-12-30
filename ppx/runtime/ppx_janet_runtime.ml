@@ -18,6 +18,12 @@ let janet_of_float ~vm:_ f = Janet.Value.Number f
 let janet_of_list ~vm ~f ls =
   Janet.Value.Array (List.map ~f ls |> Janet.Array.of_list ~vm)
 
+let janet_of_option ~vm:_ ~f = function
+  | Some x ->
+      f x
+  | None ->
+      Janet.Value.Nil
+
 let int_of_janet x =
   match Janet.Value.view x with
   | Number f ->
@@ -56,6 +62,9 @@ let list_of_janet ~f x =
       List.map ~f (Janet.Tuple.to_list t)
   | _ ->
       raise_s [%message "expected an array or tuple" ~got:(x : Janet.Value.t)]
+
+let option_of_janet ~f x =
+  match Janet.Value.view x with Nil -> None | _ -> Some (f x)
 
 let field_exn x name =
   let key = Janet.Value.Keyword name in

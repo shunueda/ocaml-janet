@@ -165,3 +165,32 @@ let%expect_test "int from other Janet values" =
   Expect_test_helpers_core.require_does_raise [%here] (fun () ->
       foo_of_janet ({%janet|1.5|} env) ) ;
   [%expect {| ("expected an integer" (got 1.5)) |}]
+
+type maybe = int option [@@deriving janet]
+
+let%expect_test "option to Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let some = janet_of_maybe ~vm (Some 1) in
+  let none = janet_of_maybe ~vm None in
+  print_endline (Janet.Value.to_string_hum ({%janet|[%{some} %{none}]|} env)) ;
+  [%expect {| (1 nil) |}]
+
+let%expect_test "option from Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let some = maybe_of_janet ({%janet|1|} env) in
+  let none = maybe_of_janet ({%janet|nil|} env) in
+  print_s [%sexp ((some, none) : int option * int option)] ;
+  [%expect {| ((1) ()) |}]
+
+type user = {id: int; nickname: string option} [@@deriving sexp, janet]
+
+let%expect_test "missing optional field from Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  print_s [%sexp (user_of_janet ({%janet|{:id 1}|} env) : user)] ;
+  [%expect {| ((id 1) (nickname ())) |}]

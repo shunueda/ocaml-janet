@@ -18,6 +18,10 @@ let rec janet_of_type typ =
       [%expr
         fun ~vm ->
           Ppx_janet_runtime.janet_of_list ~vm ~f:([%e janet_of_type t] ~vm)]
+  | [%type: [%t? t] option] ->
+      [%expr
+        fun ~vm ->
+          Ppx_janet_runtime.janet_of_option ~vm ~f:([%e janet_of_type t] ~vm)]
   (* Type alias: "guess" the name. Feels weird but seems conventional? *)
   | {ptyp_desc= Ptyp_constr ({txt= Lident name; _}, []); _} ->
       evar ~loc ("janet_of_" ^ name)
@@ -38,6 +42,8 @@ let rec type_of_janet typ =
       [%expr Ppx_janet_runtime.float_of_janet]
   | [%type: [%t? t] list] ->
       [%expr Ppx_janet_runtime.list_of_janet ~f:[%e type_of_janet t]]
+  | [%type: [%t? t] option] ->
+      [%expr Ppx_janet_runtime.option_of_janet ~f:[%e type_of_janet t]]
   (* Type alias: "guess" the name. Feels weird but seems conventional? *)
   | {ptyp_desc= Ptyp_constr ({txt= Lident name; _}, []); _} ->
       evar ~loc (name ^ "_of_janet")
