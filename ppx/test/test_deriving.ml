@@ -1,7 +1,7 @@
 open! Core
 open Ppx_janet_runtime
 
-(* type config = {port: int; host : string} [@@deriving janet] *)
+type config = {port: int; host: string} [@@deriving janet]
 
 (* let%expect_test "record from Janet" = *)
 (*   Janet.Vm.with_ *)
@@ -11,16 +11,16 @@ open Ppx_janet_runtime
 (*   print_s [%sexp (config : config)] ; *)
 (*   [%expect {| ((port 8080) (host localhost)) |}] *)
 
-(* let%expect_test "record to Janet" = *)
-(*   Janet.Vm.with_ *)
-(*   @@ fun vm -> *)
-(*   let env = Janet.Env.create ~vm in *)
-(*   let config = janet_of_config ~vm {port= 8080; host= "localhost"} in *)
-(*   let address = *)
-(*     {%janet|(let [{:host h :port p} %{config}] (string h ":" p))|} env *)
-(*   in *)
-(*   print_endline (Janet.Value.to_string address) ; *)
-(*   [%expect {| localahost:8080 |}] *)
+let%expect_test "record to Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let config = janet_of_config ~vm {port= 8080; host= "localhost"} in
+  let address =
+    {%janet|(let [{:host h :port p} %{config}] (string h ":" p))|} env
+  in
+  print_endline (Janet.Value.to_string address) ;
+  [%expect {| localhost:8080 |}]
 
 type foo = int [@@deriving janet]
 

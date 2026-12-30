@@ -31,16 +31,34 @@ let generate_impl ~ctxt (_rec_flag, type_decls) =
   let loc = Expansion_context.Deriver.derived_item_loc ctxt in
   List.map
     ~f:(fun typ_decl ->
+      let func_name = {loc; txt= "janet_of_" ^ typ_decl.ptype_name.txt} in
       match typ_decl with
       | {ptype_kind= Ptype_abstract; ptype_manifest; _} -> (
         match ptype_manifest with
         | Some t ->
-            let func_name = {loc; txt= "janet_of_" ^ typ_decl.ptype_name.txt} in
             [%stri
               let [%p Pat.var func_name] =
                fun ~vm x -> [%e expr_of_type t] ~vm x]
         | None ->
             Location.raise_errorf ~loc "Cannot derive anything for this type" )
+      | {ptype_kind= Ptype_record dec_list; _} ->
+          let janet_of_t =
+            [%expr
+              fun ~vm x ->
+                Janet.Value.Struct
+                  (Janet.Struct.of_alist ~vm
+                     [%e
+                       elist ~loc
+                         (List.map dec_list ~f:(fun dec ->
+                              [%expr
+                                Janet.Value.Keyword
+                                  [%e estring ~loc dec.pld_name.txt]
+                              , [%e expr_of_type dec.pld_type] ~vm
+                                  [%e
+                                    pexp_field ~loc [%expr x]
+                                      {loc; txt= Lident dec.pld_name.txt}]] ) )] )]
+          in
+          [%stri let [%p Pat.var func_name] = [%e janet_of_t]]
       | _ ->
           Location.raise_errorf ~loc "Cannot derive anything for this type" )
     type_decls
