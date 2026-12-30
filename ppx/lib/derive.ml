@@ -7,13 +7,13 @@ let rec janet_of_type typ =
   let loc = typ.ptyp_loc in
   match typ with
   | [%type: int] ->
-      [%expr fun ~vm:_ -> Ppx_janet_runtime.janet_of_int]
+      [%expr Ppx_janet_runtime.janet_of_int]
   | [%type: string] ->
-      [%expr fun ~vm:_ s -> Janet.Value.String s]
+      [%expr Ppx_janet_runtime.janet_of_string]
   | [%type: bool] ->
-      [%expr fun ~vm:_ b -> Janet.Value.Boolean b]
+      [%expr Ppx_janet_runtime.janet_of_bool]
   | [%type: float] ->
-      [%expr fun ~vm:_ f -> Janet.Value.Number f]
+      [%expr Ppx_janet_runtime.janet_of_float]
   | [%type: [%t? t] list] ->
       [%expr
         fun ~vm ->
@@ -29,25 +29,13 @@ let rec type_of_janet typ =
   let loc = typ.ptyp_loc in
   match typ with
   | [%type: int] ->
-      [%expr
-        fun x ->
-          match Janet.Value.view x with
-          | Number f ->
-              Int.of_float f
-          | _ ->
-              failwith "TODO"]
+      [%expr Ppx_janet_runtime.int_of_janet]
   | [%type: string] ->
-      [%expr
-        fun x ->
-          match Janet.Value.view x with String s -> s | _ -> failwith "TODO"]
+      [%expr Ppx_janet_runtime.string_of_janet]
   | [%type: bool] ->
-      [%expr
-        fun x ->
-          match Janet.Value.view x with Boolean b -> b | _ -> failwith "TODO"]
+      [%expr Ppx_janet_runtime.bool_of_janet]
   | [%type: float] ->
-      [%expr
-        fun x ->
-          match Janet.Value.view x with Number f -> f | _ -> failwith "TODO"]
+      [%expr Ppx_janet_runtime.float_of_janet]
   | [%type: [%t? t] list] ->
       [%expr Ppx_janet_runtime.list_of_janet ~f:[%e type_of_janet t]]
   (* Type alias: "guess" the name. Feels weird but seems conventional? *)

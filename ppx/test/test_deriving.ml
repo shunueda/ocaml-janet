@@ -140,3 +140,10 @@ let%expect_test "list from Janet" =
   let env = Janet.Env.create ~vm in
   print_s [%sexp (foos_of_janet ({%janet|@[1 2 3]|} env) : int list)] ;
   [%expect {| (1 2 3) |}]
+
+let%expect_test "list from Janet tuple" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  print_s [%sexp (foos_of_janet ({%janet|[1 2 3]|} env) : int list)] ;
+  [%expect {| (1 2 3) |}]
