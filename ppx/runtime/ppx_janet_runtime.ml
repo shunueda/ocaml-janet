@@ -21,27 +21,41 @@ let janet_of_list ~vm ~f ls =
 let int_of_janet x =
   match Janet.Value.view x with
   | Number f ->
+      if not (Float.is_integer f) then
+        raise_s [%message "expected an integer" ~got:(x : Janet.Value.t)] ;
       Int.of_float f
   | _ ->
-      failwith "TODO"
+      raise_s [%message "expected a number" ~got:(x : Janet.Value.t)]
 
 let string_of_janet x =
-  match Janet.Value.view x with String s -> s | _ -> failwith "TODO"
+  match Janet.Value.view x with
+  | String s ->
+      s
+  | _ ->
+      raise_s [%message "expected a string" ~got:(x : Janet.Value.t)]
 
 let bool_of_janet x =
-  match Janet.Value.view x with Boolean b -> b | _ -> failwith "TODO"
+  match Janet.Value.view x with
+  | Boolean b ->
+      b
+  | _ ->
+      raise_s [%message "expected a boolean" ~got:(x : Janet.Value.t)]
 
 let float_of_janet x =
-  match Janet.Value.view x with Number f -> f | _ -> failwith "TODO"
+  match Janet.Value.view x with
+  | Number f ->
+      f
+  | _ ->
+      raise_s [%message "expected a number" ~got:(x : Janet.Value.t)]
 
-let list_of_janet ~f ls =
-  match Janet.Value.view ls with
+let list_of_janet ~f x =
+  match Janet.Value.view x with
   | Array ar ->
       List.map ~f (Janet.Array.to_list ar)
   | Tuple t ->
       List.map ~f (Janet.Tuple.to_list t)
   | _ ->
-      failwith "TODO"
+      raise_s [%message "expected an array or tuple" ~got:(x : Janet.Value.t)]
 
 let field_exn x name =
   let key = Janet.Value.Keyword name in
@@ -51,4 +65,8 @@ let field_exn x name =
   | Table t ->
       Janet.Table.get t key
   | _ ->
-      failwith "TODO"
+      raise_s
+        [%message
+          "expected a struct or table"
+            ~field:(name : string)
+            ~got:(x : Janet.Value.t)]

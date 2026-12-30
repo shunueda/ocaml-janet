@@ -157,3 +157,11 @@ let%expect_test "record from Janet table" =
   in
   print_s [%sexp (config : config)] ;
   [%expect {| ((port 8080) (host localhost)) |}]
+
+let%expect_test "int from other Janet values" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  Expect_test_helpers_core.require_does_raise [%here] (fun () ->
+      foo_of_janet ({%janet|1.5|} env) ) ;
+  [%expect {| ("expected an integer" (got 1.5)) |}]

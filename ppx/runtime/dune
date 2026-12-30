@@ -2,5 +2,7 @@
  (name ppx_janet_runtime)
  (public_name ppx_janet.runtime)
  (libraries base janet)
+ (preprocess
+  (pps ppx_sexp_conv ppx_sexp_message))
  (lint
   (pps ppx_js_style -check-doc-comments)))
