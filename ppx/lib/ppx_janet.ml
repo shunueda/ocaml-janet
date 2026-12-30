@@ -1,5 +1,7 @@
 open Ppxlib
 
-let rule = Context_free.Rule.extension Inline.extension
-
-let () = Driver.register_transformation ~rules:[rule] "ppx_janet"
+let () =
+  let rule = Context_free.Rule.extension Inline.extension in
+  Driver.register_transformation ~rules:[rule] "ppx_janet" ;
+  let _ = Derive.init () in
+  ()
