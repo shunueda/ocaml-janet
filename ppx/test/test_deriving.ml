@@ -67,3 +67,17 @@ let%expect_test "list" =
   let foos = janet_of_foos ~vm [1; 2; 3] in
   print_endline (Janet.Value.to_string ({%janet|(sum %{foos})|} env)) ;
   [%expect {| 6 |}]
+
+type cat = {name: string}
+
+and dog = {name: string} [@@deriving janet]
+
+let%expect_test "records sharing a field name" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let cat = janet_of_cat ~vm ({name= "tama"} : cat) in
+  let dog = janet_of_dog ~vm ({name= "pochi"} : dog) in
+  print_endline
+    (Janet.Value.to_string_hum ({%janet|[(%{cat} :name) (%{dog} :name)]|} env)) ;
+  [%expect {| ("tama" "pochi") |}]

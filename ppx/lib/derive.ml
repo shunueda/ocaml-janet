@@ -43,7 +43,12 @@ let generate_impl ~ctxt (_rec_flag, type_decls) =
           )
         | {ptype_kind= Ptype_record dec_list; _} ->
             [%expr
-              fun ~vm x ->
+              fun ~vm
+                  (x :
+                    [%t
+                      ptyp_constr ~loc
+                        {loc; txt= Lident typ_decl.ptype_name.txt}
+                        []] ) ->
                 Janet.Value.Struct
                   (Janet.Struct.of_alist ~vm
                      [%e
