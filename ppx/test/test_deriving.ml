@@ -1,15 +1,15 @@
 open! Core
 open Ppx_janet_runtime
 
-type config = {port: int; host: string} [@@deriving janet]
+type config = {port: int; host: string} [@@deriving sexp, janet]
 
-(* let%expect_test "record from Janet" = *)
-(*   Janet.Vm.with_ *)
-(*   @@ fun vm -> *)
-(*   let env = Janet.Env.create ~vm in *)
-(*   let config = config_of_janet ({%janet|{:port 8080 :host "localhost"}|} env) in *)
-(*   print_s [%sexp (config : config)] ; *)
-(*   [%expect {| ((port 8080) (host localhost)) |}] *)
+let%expect_test "record from Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let config = config_of_janet ({%janet|{:port 8080 :host "localhost"}|} env) in
+  print_s [%sexp (config : config)] ;
+  [%expect {| ((port 8080) (host localhost)) |}]
 
 let%expect_test "record to Janet" =
   Janet.Vm.with_
@@ -109,3 +109,34 @@ let%expect_test "deriving without Base" =
   let ints = Without_base.janet_of_ints ~vm [1; 2; 3] in
   print_endline (Janet.Value.to_string ({%janet|(sum %{ints})|} env)) ;
   [%expect {| 6 |}]
+
+let%expect_test "int from Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  print_s [%sexp (foo_of_janet ({%janet|(+ 1 2)|} env) : int)] ;
+  [%expect {| 3 |}]
+
+let%expect_test "other basic types from Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let s = a_string_of_janet ({%janet|"hi"|} env) in
+  let b = a_bool_of_janet ({%janet|true|} env) in
+  let f = a_float_of_janet ({%janet|1.5|} env) in
+  print_s [%sexp ((s, b, f) : string * bool * float)] ;
+  [%expect {| (hi true 1.5) |}]
+
+let%expect_test "another derived type from Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  print_s [%sexp (bar_of_janet ({%janet|1|} env) : int)] ;
+  [%expect {| 1 |}]
+
+let%expect_test "list from Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  print_s [%sexp (foos_of_janet ({%janet|@[1 2 3]|} env) : int list)] ;
+  [%expect {| (1 2 3) |}]
