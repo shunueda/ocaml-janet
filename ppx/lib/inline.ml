@@ -3,7 +3,8 @@ open Ppxlib
 open Ast_builder.Default
 
 let extension =
-  let expander ~loc ~path:_ s =
+  let expander ~ctxt s =
+    let loc = Expansion_context.Extension.extension_point_loc ctxt in
     let parsed =
       Ppx_string.parse ~config:Ppx_string.config_for_string ~string_loc:loc
         ~delimiter:None s
@@ -31,6 +32,6 @@ let extension =
       Ppx_janet_runtime.eval_function_exn [%e estring ~loc source]
         [%e elist ~loc args]]
   in
-  Extension.declare "janet" Extension.Context.expression
+  Extension.V3.declare "janet" Extension.Context.expression
     Ast_pattern.(single_expr_payload (estring __))
     expander
