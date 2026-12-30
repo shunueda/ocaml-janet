@@ -49,6 +49,7 @@
    (>= v0.17))
   (janet
    (= :version))
+  ppx_string
   (core :with-test)
   ppxlib
   (expect_test_helpers_core :with-test)

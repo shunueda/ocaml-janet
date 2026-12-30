@@ -27,10 +27,9 @@ let%expect_test "function with a Janet body" =
         '{:n (number (some (range "09"))) :main (* :n "-" :n "-" :n)}
         %{String s})
     |}
-      env
   in
   List.iter ["2026-12-29"; "nope"] ~f:(fun s ->
-      print_endline (Janet.Value.to_string_hum (parse_date s)) ) ;
+      parse_date s env |> Janet.Value.to_string_hum |> print_endline ) ;
   [%expect {|
     @[2026 12 29]
     nil
