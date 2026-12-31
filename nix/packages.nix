@@ -13,6 +13,7 @@
             ../dune.lock
             ../demo
             ../lib
+            ../ppx
             ../test
             ../vendor
           ];
