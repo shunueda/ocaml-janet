@@ -1,2 +1,2 @@
 vendor/* linguist-vendored
-janet.opam linguist-generated
+opam/*.opam linguist-generated
