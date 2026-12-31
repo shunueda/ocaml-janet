@@ -11,6 +11,10 @@
           fileset = pkgs.lib.fileset.unions [
             ../dune-project
             ../dune.lock
+            ../janet.opam
+            ../janet.opam.template
+            ../ppx_janet.opam
+            ../ppx_janet.opam.template
             ../demo
             ../lib
             ../ppx

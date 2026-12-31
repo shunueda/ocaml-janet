@@ -14,7 +14,7 @@
       # keep-sorted end
     };
     settings.global.excludes = [
-      "janet.opam"
+      "*.opam"
       "vendor/**"
     ];
   };

@@ -1,0 +1,9 @@
+(lang dune 3.24)
+
+(package
+ (name janet-demo)
+ (depends
+  (janet
+   (= :version))
+  (core
+   (>= v0.17))))

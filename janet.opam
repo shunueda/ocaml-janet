@@ -24,6 +24,8 @@ depends: [
   "ppx_js_style" {with-test}
   "odoc" {with-doc}
 ]
+dev-repo: "git+https://github.com/shunueda/ocaml-janet.git"
+x-maintenance-intent: ["(latest)"]
 build: [
   ["dune" "subst"] {dev}
   [
@@ -34,9 +36,7 @@ build: [
     "-j"
     jobs
     "@install"
-    "@runtest" {with-test}
+    "@test/runtest" {with-test}
     "@doc" {with-doc}
   ]
 ]
-dev-repo: "git+https://github.com/shunueda/ocaml-janet.git"
-x-maintenance-intent: ["(latest)"]

@@ -2,6 +2,8 @@
 
 (name janet)
 
+(generate_opam_files true)
+
 (license
  GPL-3.0-or-later
  ;; vendored Janet source
@@ -38,10 +40,11 @@
 
 (package
  (name ppx_janet)
- (synopsis "WIP ppx for Janet")
- (description "WIP ppx for Janet")
+ (synopsis "Inline Janet code and derived conversions for OCaml")
+ (description
+  "PPX for the OCaml bindings to the Janet programming language. Write Janet code inline with its syntax checked at compile time, and derive conversions between OCaml types and Janet values.")
  (tags
-  (janet bindings))
+  (janet ppx))
  (depends
   (ocaml
    (>= 5.1))
@@ -49,17 +52,14 @@
    (>= v0.17))
   (janet
    (= :version))
-  ppx_string
-  (core :with-test)
+  ppx_sexp_conv
+  ppx_sexp_message
+  (ppx_string
+   (and
+    (>= v0.17)
+    (< v0.18)))
   ppxlib
+  (core :with-test)
   (expect_test_helpers_core :with-test)
   (ppx_jane :with-test)
   (ppx_js_style :with-test)))
-
-(package
- (name janet-demo)
- (depends
-  (janet
-   (= :version))
-  (core
-   (>= v0.17))))
