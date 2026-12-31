@@ -1,9 +1,14 @@
 open! Base
 
-let eval_function_exn source args env =
+let hole value ~vm:_ = value
+
+let converted_hole janet_of x ~vm = janet_of ~vm x
+
+let eval_function_exn source holes env =
   match Janet.Env.dostring_exn env source |> Janet.Value.view with
   | Function f ->
-      Janet.Function.pcall_exn f args
+      let vm = Janet.Env.vm env in
+      List.map holes ~f:(fun hole -> hole ~vm) |> Janet.Function.pcall_exn f
   | _ ->
       assert false
 

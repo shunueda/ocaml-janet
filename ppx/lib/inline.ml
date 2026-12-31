@@ -13,11 +13,20 @@ let extension =
       List.map parsed.parts ~f:(function
         | Literal {txt; _} ->
             (txt, None)
-        | Interpreted {value; _} ->
+        | Interpreted {value; module_path; _} ->
             let param = gen_symbol ~prefix:"arg" () in
-            let txt =
-              Printf.sprintf " %s "
-                param (* Prevent adjacent hole from merging *)
+            (* Prevent adjacent hole from merging *)
+            let txt = Printf.sprintf " %s " param in
+            let value =
+              match module_path with
+              | None ->
+                  [%expr Ppx_janet_runtime.hole [%e value]]
+              | Some {txt; loc} ->
+                  let janet_of_t =
+                    pexp_ident ~loc {txt= Ldot (txt, "janet_of_t"); loc}
+                  in
+                  [%expr
+                    Ppx_janet_runtime.converted_hole [%e janet_of_t] [%e value]]
             in
             (txt, Some (param, value)) )
       |> List.unzip

@@ -68,3 +68,16 @@ let%expect_test "Janet error" =
   Expect_test_helpers_core.require_does_raise [%here] (fun () ->
       {%janet|(error %{Keyword "boom"})|} env ) ;
   [%expect {| boom |}]
+
+module Point = struct
+  type t = {x: int; y: int} [@@deriving janet]
+end
+
+let%expect_test "hole converted with a module" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let point = {Point.x= 1; y= 2} in
+  let sum = {%janet|(sum (values %{point#Point}))|} env in
+  print_endline (Janet.Value.to_string sum) ;
+  [%expect {| 3 |}]
