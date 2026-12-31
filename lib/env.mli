@@ -11,6 +11,9 @@ type error = Parse of string | Compile of string | Runtime of Value.t
     environment, but new bindings will not pollute the core environment. *)
 val create : vm:Vm.t -> t
 
+(** The VM that the environment was created in. *)
+val vm : t -> Vm.t
+
 (** Evaluates every form, runs the event loop until it is idle, and returns the
     last value. [source] is an arbitrary name used in error messages. *)
 val dostring : t -> ?source:string -> string -> (Value.t, error) Result.t

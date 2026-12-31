@@ -12,6 +12,8 @@ let create ~vm fn =
 
 let derive t raw = create ~vm:t.vm (fun () -> raw)
 
+let vm t = t.vm
+
 let raw_exn t =
   Vm.Private.check_loaded_exn t.vm ;
   Root.drain (Vm.Private.root t.vm) ;

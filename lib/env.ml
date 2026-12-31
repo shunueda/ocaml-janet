@@ -5,6 +5,8 @@ type t = Value.table
 type error = Parse of string | Compile of string | Runtime of Value.t
 [@@deriving sexp_of]
 
+let vm = Handle.vm
+
 let dostring env ?source str =
   let raw = Handle.raw_exn env in
   let janet = Raw.wrap_nil () in
