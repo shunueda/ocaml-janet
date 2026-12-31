@@ -4,6 +4,8 @@
 
 (generate_opam_files true)
 
+(opam_file_location inside_opam_directory)
+
 (license
  GPL-3.0-or-later
  ;; vendored Janet source
