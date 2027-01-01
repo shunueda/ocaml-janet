@@ -30,6 +30,8 @@ val float_of_janet : Value.t -> float
 
 val list_of_janet : f:(Value.t -> 'a) -> Value.t -> 'a list
 
+val raise_wrong_length : Value.t -> expected:int -> _
+
 val option_of_janet : f:(Value.t -> 'a) -> Value.t -> 'a option
 
 val field_exn : Value.t -> string -> Value.t

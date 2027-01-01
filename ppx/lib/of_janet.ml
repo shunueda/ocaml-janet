@@ -17,6 +17,20 @@ let rec expr_of_type typ =
       [%expr Ppx_janet_runtime.list_of_janet ~f:[%e expr_of_type t]]
   | [%type: [%t? t] option] ->
       [%expr Ppx_janet_runtime.option_of_janet ~f:[%e expr_of_type t]]
+  | {ptyp_desc= Ptyp_tuple types; _} ->
+      let names = List.map types ~f:(fun _ -> gen_symbol ~prefix:"x" ()) in
+      let values =
+        List.map2_exn names types ~f:(fun name t ->
+            [%expr [%e expr_of_type t] [%e evar ~loc name]] )
+      in
+      [%expr
+        fun x ->
+          match Ppx_janet_runtime.list_of_janet x ~f:(fun item -> item) with
+          | [%p plist ~loc (List.map names ~f:(pvar ~loc))] ->
+              [%e pexp_tuple ~loc values]
+          | _ ->
+              Ppx_janet_runtime.raise_wrong_length x
+                ~expected:[%e eint ~loc (List.length types)]]
   (* Type alias: "guess" the name. Feels weird but seems conventional? *)
   | {ptyp_desc= Ptyp_constr (id, []); _} ->
       type_constr_conv ~loc id ~f:(fun name -> name ^ "_of_janet") []

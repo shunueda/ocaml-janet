@@ -68,6 +68,10 @@ let list_of_janet ~f x =
   | _ ->
       raise_s [%message "expected an array or tuple" ~got:(x : Janet.Value.t)]
 
+let raise_wrong_length x ~expected =
+  raise_s
+    [%message "wrong tuple length" (expected : int) ~got:(x : Janet.Value.t)]
+
 let option_of_janet ~f x =
   match Janet.Value.view x with Nil -> None | _ -> Some (f x)
 

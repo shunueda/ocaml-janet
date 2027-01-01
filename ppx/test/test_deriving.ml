@@ -243,3 +243,36 @@ let%expect_test "only to Janet" =
   let handler = {%janet|(%{route} :handler)|} env in
   print_endline (Janet.Value.to_string handler) ;
   [%expect {| <handler> |}]
+
+type pair = int * string [@@deriving janet_of]
+
+type nested = (int * bool) list * float * string option [@@deriving janet_of]
+
+let%expect_test "tuple to Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let pair = janet_of_pair ~vm (1, "hi") in
+  let nested = janet_of_nested ~vm ([(1, true); (2, false)], 1.5, None) in
+  let shown = {%janet|(string/format "%j %j" %{pair} %{nested})|} env in
+  print_endline (Janet.Value.to_string shown) ;
+  [%expect {| (1 "hi") (@[(1 true) (2 false)] 1.5 nil) |}]
+
+type point = int * string * bool [@@deriving sexp_of, of_janet]
+
+let%expect_test "tuple from Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  print_s [%sexp (point_of_janet ({%janet|[1 "hi" true]|} env) : point)] ;
+  [%expect {| (1 hi true) |}] ;
+  print_s [%sexp (point_of_janet ({%janet|@[1 "hi" true]|} env) : point)] ;
+  [%expect {| (1 hi true) |}] ;
+  Expect_test_helpers_core.require_does_raise [%here] (fun () ->
+      point_of_janet ({%janet|[1 "hi"]|} env) ) ;
+  [%expect
+    {|
+    ("wrong tuple length"
+      (expected 3)
+      (got      "(1 \"hi\")"))
+    |}]
