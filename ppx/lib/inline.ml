@@ -32,6 +32,9 @@ let extension =
       List.map parsed.parts ~f:(function
         | Literal {txt; _} ->
             (txt, None)
+        | Interpreted {pad_length= Some _; interpreted_string; _} ->
+            Location.raise_errorf ~loc "%%{%s}: padding is not supported"
+              interpreted_string
         | Interpreted {value; module_path; _} ->
             let param = gen_symbol ~prefix:"arg" () in
             (* Prevent adjacent hole from merging *)

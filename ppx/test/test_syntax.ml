@@ -15,8 +15,6 @@ let%expect_test "snippets are only parsed, not run or compiled" =
   in
   [%expect {| |}]
 
-(* let%expect_test "ppx_string's conversion and padding are rejected" = *)
-(*   require_does_raise [%here] (fun () -> expand "{%janet|%{x#Int}|}") ; *)
-(*   [%expect {| ("%{x#Int}: # is not supported") |}] ; *)
-(*   require_does_raise [%here] (fun () -> expand "{%janet|%{x#:8}|}") ; *)
-(*   [%expect {| ("%{x#:8}: # is not supported") |}] *)
+let%expect_test "padding" =
+  require_does_raise [%here] (fun () -> expand "{%janet|%{x#:8}|}") ;
+  [%expect {| ("%{x#:8}: padding is not supported") |}]
