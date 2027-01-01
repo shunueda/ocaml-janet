@@ -194,3 +194,17 @@ let%expect_test "missing optional field from Janet" =
   let env = Janet.Env.create ~vm in
   print_s [%sexp (user_of_janet ({%janet|{:id 1}|} env) : user)] ;
   [%expect {| ((id 1) (nickname ())) |}]
+
+module Color = struct
+  type t = string [@@deriving sexp, janet]
+end
+
+type theme = {background: Color.t} [@@deriving sexp, janet]
+
+let%expect_test "type from another module" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let theme = janet_of_theme ~vm {background= "red"} in
+  print_s [%sexp (theme_of_janet ({%janet|%{theme}|} env) : theme)] ;
+  [%expect {| ((background red)) |}]

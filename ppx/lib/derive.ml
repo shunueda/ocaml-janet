@@ -23,8 +23,8 @@ let rec janet_of_type typ =
         fun ~vm ->
           Ppx_janet_runtime.janet_of_option ~vm ~f:([%e janet_of_type t] ~vm)]
   (* Type alias: "guess" the name. Feels weird but seems conventional? *)
-  | {ptyp_desc= Ptyp_constr ({txt= Lident name; _}, []); _} ->
-      evar ~loc ("janet_of_" ^ name)
+  | {ptyp_desc= Ptyp_constr (id, []); _} ->
+      type_constr_conv ~loc id ~f:(fun name -> "janet_of_" ^ name) []
   | _ ->
       Location.raise_errorf ~loc "No support for this type: %s"
         (string_of_core_type typ)
@@ -45,8 +45,8 @@ let rec type_of_janet typ =
   | [%type: [%t? t] option] ->
       [%expr Ppx_janet_runtime.option_of_janet ~f:[%e type_of_janet t]]
   (* Type alias: "guess" the name. Feels weird but seems conventional? *)
-  | {ptyp_desc= Ptyp_constr ({txt= Lident name; _}, []); _} ->
-      evar ~loc (name ^ "_of_janet")
+  | {ptyp_desc= Ptyp_constr (id, []); _} ->
+      type_constr_conv ~loc id ~f:(fun name -> name ^ "_of_janet") []
   | _ ->
       Location.raise_errorf ~loc "No support for this type: %s"
         (string_of_core_type typ)
