@@ -226,3 +226,20 @@ let%expect_test "signature" =
   let id = Id.create 1 in
   print_s [%sexp (Id.t_of_janet ({%janet|%{id#Id}|} env) : Id.t)] ;
   [%expect {| 1 |}]
+
+module Handler = struct
+  type t = unit -> unit
+
+  let janet_of_t ~vm:_ (_ : t) = Janet.Value.String "<handler>"
+end
+
+type route = {path: string; handler: Handler.t} [@@deriving janet_of]
+
+let%expect_test "only to Janet" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let route = janet_of_route ~vm {path= "/"; handler= Fn.id} in
+  let handler = {%janet|(%{route} :handler)|} env in
+  print_endline (Janet.Value.to_string handler) ;
+  [%expect {| <handler> |}]
