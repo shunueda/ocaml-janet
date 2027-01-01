@@ -208,3 +208,21 @@ let%expect_test "type from another module" =
   let theme = janet_of_theme ~vm {background= "red"} in
   print_s [%sexp (theme_of_janet ({%janet|%{theme}|} env) : theme)] ;
   [%expect {| ((background red)) |}]
+
+module Id : sig
+  type t [@@deriving sexp_of, janet]
+
+  val create : int -> t
+end = struct
+  type t = int [@@deriving sexp_of, janet]
+
+  let create = Fn.id
+end
+
+let%expect_test "signature" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  let id = Id.create 1 in
+  print_s [%sexp (Id.t_of_janet ({%janet|%{id#Id}|} env) : Id.t)] ;
+  [%expect {| 1 |}]

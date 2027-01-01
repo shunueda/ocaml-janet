@@ -8,5 +8,7 @@ let () =
   let (_ : Deriving.t) =
     Deriving.add "janet"
       ~str_type_decl:(Deriving.Generator.V2.make_noarg Derive.generator)
+      ~sig_type_decl:
+        (Deriving.Generator.V2.make_noarg Derive.signature_generator)
   in
   ()

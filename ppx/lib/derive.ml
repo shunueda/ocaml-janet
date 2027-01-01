@@ -126,3 +126,15 @@ let generator ~ctxt (_rec_flag, type_decls) =
       [ [%stri let rec [%p Pat.var janet_of_t_name] = [%e janet_of_t]]
       ; [%stri let rec [%p Pat.var t_of_janet_name] = [%e t_of_janet]] ] )
     type_decls
+
+let signature_generator ~ctxt (_rec_flag, type_decls) =
+  let loc = Expansion_context.Deriver.derived_item_loc ctxt in
+  let value name type_ =
+    psig_value ~loc
+      (value_description ~loc ~name:{loc; txt= name} ~type_ ~prim:[])
+  in
+  List.concat_map type_decls ~f:(fun {ptype_name= {txt= name; _}; _} ->
+      let t = ptyp_constr ~loc {loc; txt= Lident name} [] in
+      [ value ("janet_of_" ^ name)
+          [%type: vm:Janet.Vm.t -> [%t t] -> Janet.Value.data]
+      ; value (name ^ "_of_janet") [%type: Janet.Value.t -> [%t t]] ] )
