@@ -1,8 +1,15 @@
 # ocaml-janet
 
-OCaml bindings to the [Janet](https://janet-lang.org/) programming language.
+OCaml bindings to the [Janet](https://janet-lang.org/) programming language. Contains two packages:
+
+- [`janet`](#janet), the bindings
+- [`ppx_janet`](#ppx_janet), an optional PPX on top of them
 
 ## Features
+
+Examples use Jane Street's [core](https://github.com/janestreet/core).
+
+### `janet`
 
 <!-- `> sed -E '/^open/d; s#^let.* "(.*)" =#<details>\n<summary>\1</summary>\n\n~~~ocaml\n&#; s#\|}]$#&\n~~~\n\n</details>#' test/test_tutorial.ml` -->
 
@@ -182,14 +189,123 @@ let%expect_test "Advanced: Run multiple VMs" =
 </details>
 <!-- END mdsh -->
 
-<sub>Auto-generated from [`./test/test_tutorial.ml`](./test/test_tutorial.ml). Examples use Jane Street's [core](https://github.com/janestreet/core).</sub>
+### `ppx_janet`
+
+<!-- `> sed -E '/^open/d; s#^let.* "(.*)" =#<details>\n<summary>\1</summary>\n\n~~~ocaml\n&#; s#\|}]$#&\n~~~\n\n</details>#' ppx/test/test_tutorial.ml` -->
+
+<!-- BEGIN mdsh -->
+<details>
+<summary>Write Janet inline</summary>
+
+~~~ocaml
+let%expect_test "Write Janet inline" =
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  (* PEGs are a killer feature of Janet: parsers built into the language.
+     Example from https://janet.guide/pegular-expressions *)
+  let parse input =
+    {%janet|
+      (peg/match
+        ~(any (+ (/ "↑" :up)
+                 (/ "↓" :down)
+                 (/ "←" :left)
+                 (/ "→" :right)
+                 (/ "A" :a)
+                 (/ "B" :b)
+                 (/ "START" :start)
+                 1))
+        %{String input})
+    |}
+      env
+  in
+  print_endline (Janet.Value.to_string_hum (parse "↑↑↓↓←→←→ B A START")) ;
+  [%expect {| @[:up :up :down :down :left :right :left :right :b :a :start] |}]
+~~~
+
+</details>
+
+<details>
+<summary>Derive conversions from Janet</summary>
+
+~~~ocaml
+let%expect_test "Derive conversions from Janet" =
+  let module Config = struct
+    type t =
+      { host: string
+      ; port: int
+      ; timeout: float
+      ; tags: string list
+      ; proxy: string option }
+    [@@deriving sexp_of, of_janet]
+  end in
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  (* Janet makes a great config format: like JSON, but with comments and code *)
+  let file =
+    {|
+      {:host "localhost"
+       :port 8080
+       :timeout (* 5 60) # 5 minutes
+       :tags ["web" "staging"]}
+    |}
+  in
+  let config = Janet.Env.dostring_exn env file |> Config.t_of_janet in
+  print_s [%sexp (config : Config.t)] ;
+  [%expect
+    {| ((host localhost) (port 8080) (timeout 300) (tags (web staging)) (proxy ())) |}]
+~~~
+
+</details>
+
+<details>
+<summary>Derive conversions to Janet</summary>
+
+~~~ocaml
+let%expect_test "Derive conversions to Janet" =
+  let module Order = struct
+    type t = {country: string; total: float} [@@deriving janet_of]
+  end in
+  Janet.Vm.with_
+  @@ fun vm ->
+  let env = Janet.Env.create ~vm in
+  (* Users can script your program without recompiling it *)
+  let script =
+    {|
+      (defn shipping [order]
+        (if (or (= (order :country) "US") (> (order :total) 50))
+          0
+          4.99))
+    |}
+  in
+  (* Load the script *)
+  let (_ : Janet.Value.t) = Janet.Env.dostring_exn env script in
+  let shipping order = {%janet|(shipping %{order#Order})|} env in
+  print_s [%sexp (shipping {country= "JP"; total= 20.} : Janet.Value.t)] ;
+  print_s [%sexp (shipping {country= "US"; total= 20.} : Janet.Value.t)] ;
+  [%expect {|
+    4.99
+    0
+    |}]
+~~~
+
+</details>
+<!-- END mdsh -->
 
 ## Install
 
-Available on the opam registry: [`janet`](https://ocaml.org/p/janet).
+Available on the opam registry: [`janet`](https://ocaml.org/p/janet) and [`ppx_janet`](https://ocaml.org/p/ppx_janet).
 
 ```console
-$ opam install janet
+$ opam install janet ppx_janet
+```
+
+With dune, add these lines to the relevant stanzas:
+
+```dune
+(libraries janet)
+(preprocess (pps ppx_janet))
 ```
 
 ## Demo
